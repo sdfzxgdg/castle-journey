@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>風行・城堡遠行｜Castle Journey</title>
-<meta name="description" content="風行・城堡遠行。遊戲實拍與 macOS 免費下載。">
+<meta name="description" content="風行・城堡遠行。觀看主宣傳片《風的方向》，免費下載 macOS 版與 Windows x64 測試版。">
 <meta name="theme-color" content="#121722">
 <meta property="og:title" content="風行・城堡遠行">
-<meta property="og:description" content="遊戲實拍與 macOS 免費下載">
+<meta property="og:description" content="觀看主宣傳片《風的方向》，免費下載 macOS 版與 Windows x64 測試版">
 <meta property="og:image" content="https://sdfzxgdg.github.io/castle-journey/views/meadow.jpg">
 <link rel="icon" href="compass.svg">
 <style>
@@ -45,8 +45,6 @@ h1 img{width:100%;display:block}
 h1 span{display:flex;align-items:center;gap:.9em;white-space:nowrap;justify-content:center;font:600 clamp(22px,min(2.1vw,4vh),41px)/1.3 var(--serif);letter-spacing:.45em;margin:.38em 0 0;padding-left:.45em}
 h1 span:before,h1 span:after{content:"";width:16%;height:1px;background:linear-gradient(90deg,transparent,#fff)}
 h1 span:after{background:linear-gradient(90deg,#fff,transparent);margin-left:-.45em}
-.download{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#151f30;text-decoration:none;border-radius:40px;margin-top:clamp(32px,6.3vh,72px);font-weight:600;padding:16px 31px;gap:14px;letter-spacing:.04em;box-shadow:0 5px 25px #08112832;pointer-events:auto;transition:transform .2s}
-.download svg{width:19px;height:19px;stroke-width:1.9}
 .size{margin:13px 0 0;font-size:12px;letter-spacing:.1em;text-shadow:0 1px 5px #000,0 0 14px #151523}
 .controls{bottom:max(5.3vh,env(safe-area-inset-bottom));gap:16px}
 .caption{display:flex;align-items:center;gap:18px;text-shadow:0 1px 6px #0009}
@@ -66,7 +64,7 @@ h1 span:after{background:linear-gradient(90deg,#fff,transparent);margin-left:-.4
 #back svg{transform:scaleX(-1)}
 .brand,.controls,.shade,.cover,.info,.sep{transition:opacity .3s}
 .quiet :is(.brand,.controls,.shade,.cover,.info,.sep){opacity:0;visibility:hidden}
-@media(hover:hover){.thumb:hover{opacity:1;transform:translateY(-3px)}.download:hover{transform:translateY(-3px)}.arrow:hover,#clean:hover{background:#fff3}.info:hover{text-decoration:underline;text-underline-offset:5px}}
+@media(hover:hover){.thumb:hover{opacity:1;transform:translateY(-3px)}.arrow:hover,#clean:hover{background:#fff3}.info:hover{text-decoration:underline;text-underline-offset:5px}}
 dialog{width:min(430px,90vw);border:1px solid #ffffff40;background:rgba(15,23,41,.94);border-radius:16px;color:white;padding:34px;box-shadow:0 20px 100px #0005;max-height:85svh}
 dialog::backdrop{background:#0a0e1e66;backdrop-filter:blur(10px)}
 dialog h2{font:600 24px var(--serif);letter-spacing:.09em;margin-right:30px}
@@ -91,14 +89,39 @@ summary{cursor:pointer;padding:8px 0}code{overflow-wrap:anywhere;font-size:12px}
  .cover h1{position:absolute;left:50%;transform:translateX(-50%);top:max(10.5%,calc(env(safe-area-inset-top) + 50px));width:min(46vw,23svh)}
  h1 span{font-size:clamp(15px,3.6vw,22px)}
  .pictures img{object-position:50% 54%}
- .download{position:absolute;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 86px);left:50%;transform:translateX(-50%);margin:0;white-space:nowrap;padding:14px 27px;font-size:15px}
  .size{position:absolute;left:0;right:0;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 58px);font-size:11px}
  .shade{background:linear-gradient(180deg,#09132999,rgba(10,21,43,.24) 20%,transparent 34%),linear-gradient(to top,#070f1ee6,transparent 33%)}
- .download:hover{transform:translateX(-50%)}
 }
 @media(max-width:355px){.brand{font-size:10px;letter-spacing:.13em}header nav{gap:8px}.caption{gap:5px}#place{font-size:14px}.track{width:20px}}
-@media(max-height:540px) and (orientation:landscape){main{min-height:350px}.thumbs{display:none}.cover{width:clamp(182px,31vw,235px);top:48%}h1 img{max-width:47vh;margin:auto}h1 span{font-size:16px}.download{margin-top:20px;padding:11px 21px;font-size:14px;white-space:nowrap}.size{margin-top:6px;font-size:10px}.controls{bottom:12px}.controls .caption{order:1} .roll{display:contents}#next{order:2}header{top:6px}}
+@media(max-height:540px) and (orientation:landscape){main{min-height:350px}.thumbs{display:none}.cover{width:clamp(182px,31vw,235px);top:48%}h1 img{max-width:47vh;margin:auto}h1 span{font-size:16px}.size{margin-top:6px;font-size:10px}.controls{bottom:12px}.controls .caption{order:1} .roll{display:contents}#next{order:2}header{top:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.actions{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:clamp(30px,5.8vh,64px)}
+.actions button{flex:none;gap:9px;padding:0 clamp(16px,1.7vw,28px);height:50px;font-size:15px;font-weight:600;letter-spacing:.04em;white-space:nowrap;pointer-events:auto;border-radius:32px;box-shadow:0 4px 20px #05091530;transition:transform .2s}
+.actions .watch{background:#fff;color:#151f30}
+.actions .get{background:#09132785;border:1px solid #ffffffbc;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.actions svg,.platform svg{width:18px;height:18px}
+.actions .watch svg{fill:currentColor;stroke:none}
+@media(hover:hover){.actions button:hover{transform:translateY(-2px)}.platform:hover{background:#ffffff15}}
+@media(max-aspect-ratio:1/1){.actions{position:absolute;left:0;right:0;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 86px);margin:0;gap:10px}.actions button{padding:0 18px;height:48px;font-size:14px}}
+@media(max-width:355px){.actions button{padding:0 13px;gap:6px}}
+@media(max-height:540px) and (orientation:landscape){.actions{margin-top:14px;gap:6px}.actions button{height:44px;font-size:13px;padding:0 10px;gap:5px}.actions svg{width:15px}.cover{left:8%;width:max(225px,31vw)}}
+@media(max-width:720px) and (orientation:landscape){.cover{left:4%}}
+dialog::backdrop{-webkit-backdrop-filter:blur(10px)}
+#cinema{padding:0;width:min(96vw,1220px,calc((100dvh - 78px)*16/9));max-height:98dvh;max-width:98vw;border:none;background:#080d16;border-radius:10px;overflow:hidden}
+#cinema::backdrop{background:#04070bea}
+#cinema header{position:static;height:52px;padding:0 15px;font-size:14px;letter-spacing:.08em}
+#cinema button{position:static;margin-right:-10px}
+#cinema video{display:block;aspect-ratio:16/9;width:100%;height:auto;background:#000;object-fit:contain}
+#cinema video:fullscreen{height:100%}
+#cinema p{margin:0;padding:12px 16px}
+#packages{padding:29px 24px;width:min(430px,94vw)}
+.platform{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 3px;text-decoration:none;border-top:1px solid var(--line)}
+.platform b,.platform span{display:block}
+.platform span{color:#e0e7f5;font-size:13px;margin-top:4px}
+.platform svg{align-self:center}
+#packages h2{margin-bottom:22px}
+#packages p{margin-top:0;font-size:13px;color:#c6cede}
+#packages footer{margin-top:6px}
 </style>
 </head>
 <body>
@@ -116,8 +139,10 @@ summary{cursor:pointer;padding:8px 0}code{overflow-wrap:anywhere;font-size:12px}
 <button id="clean" aria-label="隱藏介面" title="隱藏介面"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="enter" d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path class="exit" d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></svg></button></nav></header>
 <div class="cover">
 <h1><img src="wind.svg" alt="風行"><span>城堡遠行</span></h1>
-<a class="download" href="https://github.com/sdfzxgdg/castle-journey/releases/download/build-124/CastleJourney-macOS.zip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v5h18v-5"/></svg>下載 macOS 版</a>
-<p class="size">macOS 13+　·　102 MB</p>
+<div class="actions">
+<button class="watch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.4Q6 2 8 3.2L21 11Q22.7 12 21 13L8 20.8Q6 22 6 19.6Z"/></svg>看宣傳片</button>
+<button class="get" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v5h18v-5"/></svg>下載遊戲</button></div>
+<p class="size">macOS　·　Windows 測試版</p>
 </div>
 <div class="controls">
 <div class="caption" aria-live="polite" aria-atomic="true"><b>01</b><div class="track"><span></span></div><small>05</small><span id="place">霍爾草原</span></div>
@@ -130,10 +155,23 @@ summary{cursor:pointer;padding:8px 0}code{overflow-wrap:anywhere;font-size:12px}
 <button aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
 <h2 id="headline">風行・城堡遠行</h2>
 <small>0.9.34　／　BUILD 124</small>
-<p>支援 macOS 13 以上，含 Apple 晶片與 Intel。已通過 Apple 公證。下載後解壓，開啟「風行・城堡遠行」。Windows 版仍在測試中。</p>
+<p>支援 macOS 13 以上，含 Apple 晶片與 Intel。已通過 Apple 公證。下載後解壓，開啟「風行・城堡遠行」。Windows x64 測試版尚未經 Windows 實機驗證。</p>
 <p>換版前請先在選單手動存檔，並保留舊版。進度和照片存在本機，私人測試版進度可能分開存放。遊戲啟動時會向本站查詢版號。</p>
-<details><summary>檔案校驗碼（SHA-256）</summary><code>0beef2ddc26ecb8edf9fd9a38c677a8850979684789e76b40f0ab33c2605229d</code></details>
+<details><summary>檔案校驗碼（SHA-256）</summary>macOS<br><code>0beef2ddc26ecb8edf9fd9a38c677a8850979684789e76b40f0ab33c2605229d</code><br>Windows x64<br><code>6b25aacd3f15984cbe162dcea89d1b0eea8c308949493023c73fd7586df51821</code></details>
 <footer>非官方粉絲創作，禁止商業使用。<br>原作相關權利歸各權利人所有。</footer>
+</dialog>
+<dialog id="packages" aria-labelledby="choose">
+<button aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+<h2 id="choose">下載遊戲</h2>
+<a class="platform" href="https://github.com/sdfzxgdg/castle-journey/releases/download/build-124/CastleJourney-macOS.zip"><div><b>macOS</b><span>macOS 13 以上 · Apple 晶片與 Intel · 102 MB</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v5h18v-5"/></svg></a>
+<a class="platform" href="https://github.com/sdfzxgdg/castle-journey/releases/download/build-124-windows-test/CastleJourney-Windows.zip"><div><b>Windows x64 測試版</b><span>尚未經 Windows 實機驗證 · 98 MB</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v5h18v-5"/></svg></a>
+<p>Windows 請先完整解壓縮，開啟 Start.cmd，遊玩時保留啟動視窗。</p>
+<footer>免費下載，禁止商用。換版前請先存檔並保留舊版。</footer>
+</dialog>
+<dialog id="cinema" aria-label="主宣傳片《風的方向》">
+<header>風的方向　·　主宣傳片<button aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></header>
+<video controls playsinline preload="none" aria-label="風行・城堡遠行 主宣傳片，60 秒"></video>
+<p id="retry" role="status" hidden>未能播放，<a href="trailer.mp4">直接開啟影片</a></p>
 </dialog>
 <script>
 const $=s=>document.querySelector(s), main=$('main'), photos=[...document.querySelectorAll('picture')],info=$('dialog'),clean=$('#clean')
@@ -167,11 +205,26 @@ function quiet(on){
  clean.setAttribute('aria-label',clean.title)
 }
 clean.onclick=()=>quiet(!main.classList.contains('quiet'))
+const cinema=$('#cinema'),video=$('video'),retry=$('#retry')
+$('.watch').onclick=()=>{
+ cinema.showModal()
+ retry.hidden=true
+ if(!video.hasAttribute('src')||video.error)video.src='trailer.mp4'
+ video.play().catch(e=>{if(cinema.open&&e.name!=='AbortError')retry.hidden=false})
+}
+video.onerror=()=>{if(cinema.open)retry.hidden=false}
+cinema.addEventListener('close',()=>{video.pause();video.removeAttribute('src');video.load()})
+$('.get').onclick=()=>$('#packages').showModal()
 $('.info').onclick=()=>info.showModal()
-$('dialog button').onclick=()=>info.close()
-info.onclick=e=>{if(e.target===info){const b=info.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)info.close()}}
+document.querySelectorAll('dialog').forEach(box=>{
+ box.querySelector('button').onclick=()=>box.close()
+ box.onclick=e=>{if(e.target!==box)return
+  const b=box.getBoundingClientRect()
+  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)box.close()
+ }
+})
 document.addEventListener('keydown',e=>{
- if(info.open||e.altKey||e.ctrlKey||e.metaKey)return
+ if($('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey)return
  if(e.key==='ArrowRight')show(at+1)
  if(e.key==='ArrowLeft')show(at-1)
  if(e.key==='Escape')quiet(false)
