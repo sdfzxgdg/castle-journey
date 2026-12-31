@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>風行・城堡遠行｜Castle Journey</title>
-<meta name="description" content="風行・城堡遠行。觀看主宣傳片《風的方向》，免費下載 macOS 版與 Windows x64 測試版。">
+<meta name="description" content="風行・城堡遠行。觀看主宣傳片《風的方向》，免費下載 macOS 版與 Windows x64 版。">
 <meta name="theme-color" content="#121722">
 <meta property="og:title" content="風行・城堡遠行">
-<meta property="og:description" content="觀看主宣傳片《風的方向》，免費下載 macOS 版與 Windows x64 測試版">
+<meta property="og:description" content="觀看主宣傳片《風的方向》，免費下載 macOS 版與 Windows x64 版">
 <meta property="og:image" content="https://sdfzxgdg.github.io/castle-journey/views/meadow.jpg">
 <link rel="icon" href="compass.svg">
 <style>
@@ -122,6 +122,13 @@ dialog::backdrop{-webkit-backdrop-filter:blur(10px)}
 #packages h2{margin-bottom:22px}
 #packages p{margin-top:0;font-size:13px;color:#c6cede}
 #packages footer{margin-top:6px}
+#versions{pointer-events:auto;font:600 13px/1.4 system-ui;letter-spacing:.06em;color:white;text-shadow:0 1px 6px #101529,0 0 12px #101529;gap:7px;padding:0 8px}
+#versions span{font:22px/1 system-ui}
+#versions:hover{text-decoration:underline;text-underline-offset:5px}
+#changes h3{font:600 16px/1.6 system-ui;color:#f7db9c;margin:14px 0 0}
+#changes p{margin-top:5px}
+#changes a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-aspect-ratio:1/1){.size{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 56px)}.actions{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 102px)}}
 </style>
 </head>
 <body>
@@ -142,7 +149,7 @@ dialog::backdrop{-webkit-backdrop-filter:blur(10px)}
 <div class="actions">
 <button class="watch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.4Q6 2 8 3.2L21 11Q22.7 12 21 13L8 20.8Q6 22 6 19.6Z"/></svg>看宣傳片</button>
 <button class="get" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v5h18v-5"/></svg>下載遊戲</button></div>
-<p class="size">macOS　·　Windows 測試版</p>
+<div class="size"><button id="versions" aria-haspopup="dialog">正式上架　·　Build 135　版本更新 <span aria-hidden="true">›</span></button></div>
 </div>
 <div class="controls">
 <div class="caption" aria-live="polite" aria-atomic="true"><b>01</b><div class="track"><span></span></div><small>05</small><span id="place">霍爾草原</span></div>
@@ -154,19 +161,30 @@ dialog::backdrop{-webkit-backdrop-filter:blur(10px)}
 <dialog aria-labelledby="headline">
 <button aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
 <h2 id="headline">風行・城堡遠行</h2>
-<small>遊戲內更新　Build 133</small>
-<p>支援 macOS 13 以上，含 Apple 晶片與 Intel。已通過 Apple 公證。Mac 首次解壓開啟後，請在主選單點「更新並重啟」升至 133。已有 Mac 或 Windows 舊版的玩家也可直接在遊戲內更新。</p>
+<small>遊戲內更新　Build 135</small>
+<p>支援 macOS 13 以上，含 Apple 晶片與 Intel。已通過 Apple 公證。Mac 首次解壓開啟後，請在主選單點「更新並重啟」升至 135。已有 Mac 或 Windows 舊版的玩家也可直接在遊戲內更新。</p>
 <p>換版前請先在選單手動存檔，並保留舊版。進度和照片存在本機，私人測試版進度可能分開存放。遊戲啟動時會向本站查詢版號。</p>
-<details><summary>檔案校驗碼（SHA-256）</summary>macOS<br><code>0beef2ddc26ecb8edf9fd9a38c677a8850979684789e76b40f0ab33c2605229d</code><br>Windows x64<br><code>f3af6fd149297482662a5dd8e1970d59849260b768e9d6152e00639a9a5eefe3</code></details>
+<details><summary>檔案校驗碼（SHA-256）</summary>macOS<br><code>0beef2ddc26ecb8edf9fd9a38c677a8850979684789e76b40f0ab33c2605229d</code><br>Windows x64<br><code>9949001282634afba05db2b563de176c1a45e6cc4b3b9497603c8332c2bb38c3</code></details>
 <footer>非官方粉絲創作，禁止商業使用。<br>原作相關權利歸各權利人所有。</footer>
 </dialog>
 <dialog id="packages" aria-labelledby="choose">
 <button aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
 <h2 id="choose">下載遊戲</h2>
-<a class="platform" href="https://github.com/sdfzxgdg/castle-journey/releases/download/build-124/CastleJourney-macOS.zip"><div><b>macOS · 124</b><span>0.9.34 · macOS 13 以上 · 102 MB</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v5h18v-5"/></svg></a>
-<a class="platform" href="https://github.com/sdfzxgdg/castle-journey/releases/download/build-133/CastleJourney-Windows.zip"><div><b>Windows x64 獨立視窗版 · 133</b><span>0.9.43 測試版 · 未經實機驗證 · 97 MB</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v5h18v-5"/></svg></a>
+<a class="platform" href="https://github.com/sdfzxgdg/castle-journey/releases/download/build-124/CastleJourney-macOS.zip"><div><b>macOS · 124</b><span>公證主程式 · 開啟後更新至 135 · 102 MB</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v5h18v-5"/></svg></a>
+<a class="platform" href="https://github.com/sdfzxgdg/castle-journey/releases/download/build-135/CastleJourney-Windows.zip"><div><b>Windows x64 獨立視窗版 · 135</b><span>0.9.45 · 未經實機驗證 · 97 MB</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v5h18v-5"/></svg></a>
 <p>Windows 請完整解壓縮，雙擊 CastleJourney.exe。保留 Data 資料夾。需 WebView2，舊瀏覽器存檔不會自動轉入。</p>
 <footer>免費下載，禁止商用。換版前請先存檔並保留舊版。</footer>
+</dialog>
+<dialog id="changes" aria-labelledby="changesTitle">
+<button aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+<h2 id="changesTitle">版本更新</h2>
+<small>正式上架　·　0.9.45　·　Build 135</small>
+<h3>旅伴光影</h3>
+<p>披風和袖口會隨四周的光線變化。迎著夕陽拍照，十位旅伴的表情也更清楚了。</p>
+<h3>如何更新</h3>
+<p>Mac 和 Windows 玩家先按 K 存檔，回主選單點「更新並重啟」。若沒看到提示，請到設定檢查更新。沿用原本的啟動方式，進度和相簿會留在本機。</p>
+<details><summary>上一版　Build 133</summary>邀請旅伴後可以一起登堡，開場警語可直接確認。</details>
+<footer>Windows x64 版尚未在實機驗證。<br><a href="https://github.com/sdfzxgdg/castle-journey/releases/tag/build-135" target="_blank" rel="noopener noreferrer">查看發行檔與說明 ↗</a></footer>
 </dialog>
 <dialog id="cinema" aria-label="主宣傳片《風的方向》">
 <header>風的方向　·　主宣傳片<button aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></header>
@@ -215,6 +233,7 @@ $('.watch').onclick=()=>{
 video.onerror=()=>{if(cinema.open)retry.hidden=false}
 cinema.addEventListener('close',()=>{video.pause();video.removeAttribute('src');video.load()})
 $('.get').onclick=()=>$('#packages').showModal()
+$('#versions').onclick=()=>$('#changes').showModal()
 $('.info').onclick=()=>info.showModal()
 document.querySelectorAll('dialog').forEach(box=>{
  box.querySelector('button').onclick=()=>box.close()
