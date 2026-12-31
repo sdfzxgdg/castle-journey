@@ -51,3 +51,43 @@
  },true)
  document.addEventListener('webglcontextlost',()=>failed('畫面已中斷，請關閉其他分頁後重試。'),true)
 })()
+
+// Browser controls are outside the game. Only request fullscreen on a tap.
+;(() => {
+ const root=document.documentElement, box=document.getElementById('screen137')
+ const button=document.getElementById('expand137'), tips=document.getElementById('tips137')
+ const standalone=matchMedia('(display-mode: standalone)')
+ const touch=matchMedia('(pointer: coarse)')
+ const apple=/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)
+ const active=()=>document.fullscreenElement || document.webkitFullscreenElement
+ const canEnter=()=>document.fullscreenEnabled && root.requestFullscreen ||
+    document.webkitFullscreenEnabled && root.webkitRequestFullscreen
+ function render(){
+  box.hidden=!touch.matches || !!navigator.standalone || standalone.matches ||
+    !(apple || canEnter() || active())
+  tips.hidden=true
+  button.setAttribute('aria-expanded','false')
+  button.textContent=active()?'離開全螢幕':canEnter()?'全螢幕':'如何隱藏 Safari 工具列'
+ }
+ function explain(){
+  if(!apple){
+   document.getElementById('toolbar137').textContent='瀏覽器未能切換全螢幕，請用瀏覽器選單調整顯示。'
+   document.getElementById('install137').hidden=true
+  }
+  tips.hidden=false
+  button.setAttribute('aria-expanded','true')
+ }
+ button.addEventListener('click',async()=>{
+  if(!tips.hidden){render();return}
+  try{
+   if(active())await (document.exitFullscreen || document.webkitExitFullscreen).call(document)
+   else if(canEnter())await canEnter().call(root)
+   else explain()
+  }catch{explain()}
+ })
+ for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,render)
+ for(const event of ['fullscreenerror','webkitfullscreenerror'])document.addEventListener(event,explain)
+ for(const mode of [standalone,touch])mode.addEventListener('change',render)
+ render()
+})()
