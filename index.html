@@ -128,6 +128,13 @@ dialog::backdrop{-webkit-backdrop-filter:blur(10px)}
 #changes h3{font:600 16px/1.6 system-ui;color:#f7db9c;margin:14px 0 0}
 #changes p{margin-top:5px}
 #changes a{display:inline-flex;align-items:center;min-height:44px}
+#notice{padding:clamp(20px,6vw,32px);background:#101828}
+#notice h2{color:#ffaaa4;font-size:21px;margin-right:0}
+#notice a{color:#f7db9c;text-underline-offset:4px}
+#notice .notice-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+#notice button{position:static;min-height:48px;padding:0 14px;border:1px solid #ffffff54;border-radius:30px;font:600 15px system-ui}
+#notice #proceed{background:#fff;color:#18223a;flex:1 0 auto}
+#notice button:hover{box-shadow:0 0 0 2px #ffda83}
 @media(max-aspect-ratio:1/1){.size{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 56px)}.actions{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 102px)}}
 </style>
 </head>
@@ -149,7 +156,7 @@ dialog::backdrop{-webkit-backdrop-filter:blur(10px)}
 <div class="actions">
 <button class="watch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.4Q6 2 8 3.2L21 11Q22.7 12 21 13L8 20.8Q6 22 6 19.6Z"/></svg>看宣傳片</button>
 <button class="get" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v5h18v-5"/></svg>下載遊戲</button></div>
-<div class="size"><button id="versions" aria-haspopup="dialog">正式上架　·　Build 135　版本更新 <span aria-hidden="true">›</span></button></div>
+<div class="size"><button id="versions" aria-haspopup="dialog">正式上架　·　Build 136　版本更新 <span aria-hidden="true">›</span></button></div>
 </div>
 <div class="controls">
 <div class="caption" aria-live="polite" aria-atomic="true"><b>01</b><div class="track"><span></span></div><small>05</small><span id="place">霍爾草原</span></div>
@@ -161,30 +168,43 @@ dialog::backdrop{-webkit-backdrop-filter:blur(10px)}
 <dialog aria-labelledby="headline">
 <button aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
 <h2 id="headline">風行・城堡遠行</h2>
-<small>遊戲內更新　Build 135</small>
-<p>支援 macOS 13 以上，含 Apple 晶片與 Intel。已通過 Apple 公證。Mac 首次解壓開啟後，請在主選單點「更新並重啟」升至 135。已有 Mac 或 Windows 舊版的玩家也可直接在遊戲內更新。</p>
+<small>遊戲內更新　Build 136</small>
+<p>支援 macOS 13 以上，含 Apple 晶片與 Intel。已通過 Apple 公證。Mac 首次解壓開啟後，請在主選單點「更新並重啟」升至 136。已有 Mac 或 Windows 舊版的玩家也可直接在遊戲內更新。</p>
 <p>換版前請先在選單手動存檔，並保留舊版。進度和照片存在本機，私人測試版進度可能分開存放。遊戲啟動時會向本站查詢版號。</p>
-<details><summary>檔案校驗碼（SHA-256）</summary>macOS<br><code>0beef2ddc26ecb8edf9fd9a38c677a8850979684789e76b40f0ab33c2605229d</code><br>Windows x64<br><code>9949001282634afba05db2b563de176c1a45e6cc4b3b9497603c8332c2bb38c3</code></details>
+<details><summary>檔案校驗碼（SHA-256）</summary>macOS<br><code>0beef2ddc26ecb8edf9fd9a38c677a8850979684789e76b40f0ab33c2605229d</code><br>Windows x64<br><code>c663cde736edd18fe77877af727281cf6a97c6d8288fc10175eec27115beec27</code></details>
 <footer>非官方粉絲創作，禁止商業使用。<br>原作相關權利歸各權利人所有。</footer>
+</dialog>
+<dialog id="notice" aria-labelledby="noticeTitle" aria-describedby="rights">
+<h2 id="noticeTitle">下載前的著作權提醒</h2>
+<div id="rights">
+<p>我做了這款免費遊戲，想和大家一起重溫喜愛的動畫世界。這是非官方、非營利的粉絲創作，未獲官方授權，禁止商業使用。</p>
+<p>原作角色、場景等相關權利歸各權利人所有。下載遊戲不代表取得重製或散布原作素材的授權。遊戲的製作與發布由我負責。</p>
+</div>
+<p>若有著作權疑慮，請透過 <a href="https://github.com/sdfzxgdg/castle-journey/issues/new" target="_blank" rel="noopener noreferrer">GitHub 反映</a>。留言會公開，請勿附上個人資料。</p>
+<div class="notice-actions">
+<button type="button" autofocus>取消</button>
+<button type="button" id="proceed">我已了解，選擇版本</button>
+</div>
 </dialog>
 <dialog id="packages" aria-labelledby="choose">
 <button aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
 <h2 id="choose">下載遊戲</h2>
-<a class="platform" href="https://github.com/sdfzxgdg/castle-journey/releases/download/build-124/CastleJourney-macOS.zip"><div><b>macOS · 124</b><span>公證主程式 · 開啟後更新至 135 · 102 MB</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v5h18v-5"/></svg></a>
-<a class="platform" href="https://github.com/sdfzxgdg/castle-journey/releases/download/build-135/CastleJourney-Windows.zip"><div><b>Windows x64 獨立視窗版 · 135</b><span>0.9.45 · 未經實機驗證 · 97 MB</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v5h18v-5"/></svg></a>
+<a class="platform" href="https://github.com/sdfzxgdg/castle-journey/releases/download/build-124/CastleJourney-macOS.zip"><div><b>macOS · 124</b><span>公證主程式 · 開啟後更新至 136 · 102 MB</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v5h18v-5"/></svg></a>
+<a class="platform" href="https://github.com/sdfzxgdg/castle-journey/releases/download/build-136/CastleJourney-Windows.zip"><div><b>Windows x64 獨立視窗版 · 136</b><span>0.9.46 · 未經實機驗證 · 97 MB</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v5h18v-5"/></svg></a>
 <p>Windows 請完整解壓縮，雙擊 CastleJourney.exe。保留 Data 資料夾。需 WebView2，舊瀏覽器存檔不會自動轉入。</p>
 <footer>免費下載，禁止商用。換版前請先存檔並保留舊版。</footer>
 </dialog>
 <dialog id="changes" aria-labelledby="changesTitle">
 <button aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
 <h2 id="changesTitle">版本更新</h2>
-<small>正式上架　·　0.9.45　·　Build 135</small>
-<h3>旅伴光影</h3>
-<p>披風和袖口會隨四周的光線變化。迎著夕陽拍照，十位旅伴的表情也更清楚了。</p>
+<small>正式上架　·　0.9.46　·　Build 136</small>
+<h3>地名與原作參考</h3>
+<p>手帳換上新的手寫地名，地名下方可看到參考作品。到設定切換繁中、日文或英文標題與手帳，也能查看完整署名。圖鑑改名後，已拍到的生物仍會保留。</p>
 <h3>如何更新</h3>
 <p>Mac 和 Windows 玩家先按 K 存檔，回主選單點「更新並重啟」。若沒看到提示，請到設定檢查更新。沿用原本的啟動方式，進度和相簿會留在本機。</p>
-<details><summary>上一版　Build 133</summary>邀請旅伴後可以一起登堡，開場警語可直接確認。</details>
-<footer>Windows x64 版尚未在實機驗證。<br><a href="https://github.com/sdfzxgdg/castle-journey/releases/tag/build-135" target="_blank" rel="noopener noreferrer">查看發行檔與說明 ↗</a></footer>
+<details><summary>上一版　Build 135　旅伴光影</summary>披風和袖口會隨四周的光線變化。迎著夕陽拍照，十位旅伴的表情也更清楚了。</details>
+<details><summary>Build 133　一起登堡</summary>邀請旅伴後可以一起登堡，開場警語可直接確認。</details>
+<footer>Windows x64 版尚未在實機驗證。<br><a href="https://github.com/sdfzxgdg/castle-journey/releases/tag/build-136" target="_blank" rel="noopener noreferrer">查看發行檔與說明 ↗</a></footer>
 </dialog>
 <dialog id="cinema" aria-label="主宣傳片《風的方向》">
 <header>風的方向　·　主宣傳片<button aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></header>
@@ -232,7 +252,11 @@ $('.watch').onclick=()=>{
 }
 video.onerror=()=>{if(cinema.open)retry.hidden=false}
 cinema.addEventListener('close',()=>{video.pause();video.removeAttribute('src');video.load()})
-$('.get').onclick=()=>$('#packages').showModal()
+$('.get').onclick=()=>$('#notice').showModal()
+$('#proceed').onclick=()=>{
+ $('#notice').close()
+ $('#packages').showModal()
+}
 $('#versions').onclick=()=>$('#changes').showModal()
 $('.info').onclick=()=>info.showModal()
 document.querySelectorAll('dialog').forEach(box=>{
