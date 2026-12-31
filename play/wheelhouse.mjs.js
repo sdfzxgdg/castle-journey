@@ -71,12 +71,17 @@ export function wheelhouse(T,env={}){
   }
   return life.act(p)
  }
- return {room,scene,enter(back=false){
-   controls??=pilothouse52(T,room,daylight.salon)
-   hearth??=fireside(T,room,daylight,life)
-   deckView??=decks(T,room,daylight,life)
-   // Only permanent cabin materials, before attaching the shared walker.
-   room.userData.bindGallery90?.()
+ // Build static fittings in independent slices. Enter can finish any
+ // missing slices immediately, without duplicating them or resetting life.
+ function prepare(){
+  if(!controls){controls=pilothouse52(T,room,daylight.salon);return false}
+  if(!hearth){hearth=fireside(T,room,daylight,life);return false}
+  if(!deckView){deckView=decks(T,room,daylight,life);return false}
+  room.userData.bindGallery90?.()
+  return true
+ }
+ return {room,scene,prepare,enter(back=false){
+   while(!prepare()){}
    life.lower();feet.reset(back);controls.reset()
   },turn(i,fifth){hearth?.turn(i,fifth)},stoke(){hearth.stoke()},
   act,hint:()=>life.hint(feet.read()),save:life.save,load:life.load,

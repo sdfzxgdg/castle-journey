@@ -5,10 +5,34 @@ const codeFor=k=>k.length===1?'Key'+k:k
 const clamp=(x,l,h)=>Math.min(h,Math.max(l,x))
 export function controls(canvas,env){
  const pad=$('pad'),thumb=pad.firstElementChild,acts=$('acts'),padInput={drive:0,strafe:0,boost:false}
+ const route=$('route137'),radar=$('radar')
+ let armed=false,box=null,cancelling=false
+ function arm(value){
+  if(armed===value)return
+  armed=value
+  route.classList.toggle('armed',value)
+  pad.classList.toggle('armed',value)
+  route.textContent=value?'放手導航':route.dataset.label
+ }
+ function navigate(){
+  if(!allow||route.hidden||!env.capture()||env.photographing())return
+  // Run the real Q handler with a neutral forward stick. No synthetic
+  // key is held across frames, so mounted return can latch on release.
+  if(env.auto()){env.press('Escape');return}
+  if(env.steering()){env.press('KeyQ');return}
+  if(down.size)return
+  padInput.drive=1;padInput.strafe=0
+  try{env.press('KeyQ')}finally{padInput.drive=0}
+ }
+ route.onclick=()=>{if(stick===-1)navigate()}
+ radar.onclick=()=>{if(allow&&env.capture()&&!env.photographing())env.press('KeyM')}
+ radar.onkeydown=e=>{
+  if(allow&&!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();radar.click()}
+ }
  const down=new Map(),codes=new Set(),look=new Map()
  let stick=-1,startX=0,startY=0,spread=0,signature='',allow=false,context='',holdView=false
  const releasePad=()=>{
-  stick=-1;padInput.drive=padInput.strafe=0;padInput.boost=false
+  stick=-1;box=null;arm(false);padInput.drive=padInput.strafe=0;padInput.boost=false
   thumb.style.transform='';pad.classList.remove('run')
  }
  const release=id=>{
@@ -26,11 +50,16 @@ export function controls(canvas,env){
   for(const id of [...down.keys()])release(id)
  }
  function enable(on){
-  clear();allow=on;context='';holdView=false;document.body.classList.toggle('touch',on);$('handset').hidden=!on
+  clear();allow=on;radar.tabIndex=on?0:-1
+  if(on)radar.setAttribute('role','button');else radar.removeAttribute('role')
+  radar.setAttribute('aria-label',on?'開啟手帳地圖':'局部地圖，北方在上')
+  context='';holdView=false;document.body.classList.toggle('touch',on);$('handset').hidden=!on
  }
+ let radius=1
  const movePad=e=>{
   if(e.pointerId!==stick)return
-  const r=pad.clientWidth*.42,dx=e.clientX-startX,dy=e.clientY-startY,m=Math.hypot(dx,dy)
+  const r=radius,dx=e.clientX-startX,dy=e.clientY-startY,m=Math.hypot(dx,dy)
+  arm(!!box&&!route.hidden&&!cancelling&&e.clientY<=box.bottom&&e.clientY>=box.top-12&&e.clientX>=box.left&&e.clientX<=box.right)
   const g=m>r?r/m:1
   thumb.style.transform='translate('+g*dx+'px,'+g*dy+'px)'
   const f=clamp((m/r-.1)/.66,0,1)
@@ -42,11 +71,21 @@ export function controls(canvas,env){
   if(!allow||pad.hidden||stick!==-1||e.button>0)return
   e.preventDefault();pad.setPointerCapture(e.pointerId);stick=e.pointerId
   const b=pad.getBoundingClientRect();startX=b.x+b.width*.5;startY=b.y+b.height*.5
+  radius=b.width*.42
+  box=route.hidden||cancelling?null:route.getBoundingClientRect()
   if(env.auto())env.press('Escape')
+  else if(env.steering())env.press('KeyQ')
   movePad(e)
  }
  pad.onpointermove=movePad
- pad.onlostpointercapture=pad.onpointercancel=pad.onpointerup=e=>{if(e.pointerId===stick)releasePad()}
+ pad.onpointerup=e=>{
+  if(e.pointerId!==stick)return
+  movePad(e)
+  const go=armed
+  releasePad()
+  if(go)navigate()
+ }
+ pad.onlostpointercapture=pad.onpointercancel=e=>{if(e.pointerId===stick)releasePad()}
  function hold(e,b,keys){
   if(!allow||b.parentElement!==acts||e.button>0||down.has(e.pointerId))return
   e.preventDefault();b.setPointerCapture(e.pointerId)
@@ -126,13 +165,42 @@ export function controls(canvas,env){
    if(!air||has('E'))add('E',state.context?'互動':mini?'重組':mode==='swim'?'放艇':air?'引導':'分拆',true)
    if(!mini&&state.unlocked)add('F',air?mode==='arrive'?'中止':'降落':'起飛',!air)
   }
+  // Keep route actions at the left thumb, including vehicle returns.
+  const nav=list.findIndex(([k])=>k==='Q'||k==='W+Q'||k==='Escape'&&auto)
+  const shortcut=nav<0?null:list.splice(nav,1)[0]
+  cancelling=!!(auto||state.routeLock||state.deerGuide108||state.returning108)
+  route.hidden=!shortcut||stop||room
+  const title=cancelling?'停止導航':shortcut?.[0]==='W+Q'&&shortcut[1]!=='引路'?'↑ '+shortcut[1]:'↑ 自動導航'
+  if(route.dataset.label!==title){
+   route.dataset.label=title
+   if(!armed)route.textContent=title
+   route.classList.toggle('active',cancelling)
+   route.setAttribute('aria-label',cancelling?title:'搖桿上拉放手或點一下'+title.slice(2))
+  }
+  if(route.hidden||cancelling)arm(false)
   const key=JSON.stringify(list)
   if(key===signature)return
   signature=key;const parts=[]
+  // Stable thumb positions. Do not move Jump when Interact appears.
+  const slots=new Map()
+  const put=(k,slot)=>{if(list.some(a=>a[0]===k)&&!slots.has(k))slots.set(k,slot)}
+  if(foot&&!state.mount&&!plane&&!bus&&!state.train&&!inner){
+   put('E',0);put('W',0);put('Space',1)
+  }else if(list.some(a=>a[0]==='Space')){
+   put('Space',0);put('X',1);put('E',2)
+  }else {
+   const primary=list.find(a=>a[0]==='G'&&!state.context&&!mini)||list.find(a=>a[0]==='E'&&a[2])||list.find(a=>a[2])||list.find(a=>a[0]!=='V')
+   if(primary)put(primary[0],0)
+  }
+  put('V',3)
+  for(const k of ['G','F','I','E',...list.map(a=>a[0])]){
+   const free=[1,2,4,5,6,7].find(n=>![...slots.values()].includes(n))
+   put(k,free)
+  }
   for(const [k,label,accent] of list){
    const b=document.createElement('button');b.type='button';b.textContent=label
    if(k.includes('+'))b.setAttribute('aria-label',label+'，按住前進')
-   b.dataset.code=k;b.className=accent?'accent':''
+   b.dataset.slot=slots.get(k);b.dataset.code=k;b.className=accent?'accent':''
    if(k==='Q'||k==='Z')b.setAttribute('aria-pressed',String(k==='Q'?!!state.routeLock:!!state.following))
    b.onpointerdown=e=>hold(e,b,k)
    b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>release(e.pointerId)

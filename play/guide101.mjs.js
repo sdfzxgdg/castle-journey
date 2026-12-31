@@ -15,8 +15,8 @@ export function itinerary101(stamps,met,friendPins,learned,passage={}){
  }
  return null
 }
-const buttons={Q:'引路',E:'互動',G:'下堡',I:'入艙',S:'後退',W:'前推',Shift:'推到底',K:'儲存',V:'視角',M:'手帳',F:'起飛',P:'相機',N:'回聲',O:'換人',Z:'跟隨',Esc:'選單',X:'下潛',空白:'上升','W+Q':'引路','W+Shift':'推到底'}
-const touchWords=s=>s.replace(/按住 W (?:再)?點 Q|W\s*\+\s*Q/g,'先前推再點引路').replace(/\b(Shift|Esc|[QEGISWKVMPNFOXZ])\b/g,k=>buttons[k])
+const buttons={Q:'引路',E:'互動',G:'下堡',I:'入艙',S:'後退',W:'前推',Shift:'推到底',K:'儲存',V:'視角',M:'手帳',F:'起飛',P:'相機',N:'回聲',O:'換人',Z:'跟隨',Esc:'選單',X:'下潛',空白:'上升','W+Q':'↑ 導航','W+Shift':'推到底'}
+const touchWords=s=>s.replace(/按住 W (?:再)?點 Q|W\s*\+\s*Q/g,'上拉至導航框放手').replace(/\b(Shift|Esc|[QEGISWKVMPNFOXZ])\b/g,k=>buttons[k])
 const holds=new Set(['W','S','A','D','Shift','X','空白'])
 const codes=k=>k==='Shift'?['ShiftLeft','ShiftRight']:[k==='Esc'?'Escape':k==='空白'?'Space':'Key'+k]
 function firstKey(detail){
@@ -66,8 +66,10 @@ export function display101(pin,entry,pad,physical,navigating=false){
  // While navigating, pressing Q again cancels. Don't animate the cancel key as the next objective.
  const guiding=navigating&&(key==='Q'||key==='W+Q'||key==='W')
  const sequence=key==='Shift'&&detail.includes('W')?'W+Shift':key
- const face=guiding?'':pad?(entry.pad??buttons[key]??''):sequence
- const caption=pad?(entry.touch??touchWords(detail)):detail
+ const mapTouch=pad&&key==='M'&&!document.getElementById('radar').hidden
+ const autoTouch=pad&&key==='W+Q'&&!guiding
+ const face=autoTouch?'↑ 導航':mapTouch?'小地圖':guiding?'':pad?(entry.pad??buttons[key]??''):sequence
+ const caption=autoTouch?'搖桿上拉到導航框，放手前進':mapTouch?'點右上角小地圖開手帳':pad?(entry.touch??touchWords(detail)):detail
  const label=guiding&&!title.includes('放手')?'自動前進中　·　'+title:title
  const head=section+'　›'
  const [topic,goal,more]=pin.children

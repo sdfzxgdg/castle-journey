@@ -270,7 +270,7 @@ void main(){
  q+=2.*(light(v+vec2(d.x,0.))+light(v-vec2(d.x,0.))+light(v+vec2(0.,d.y))+light(v-vec2(0.,d.y)));
  gl_FragColor=vec4(q*.0625,1.);
 }`
-export function gallery(renderer,shelfData){
+export function gallery(renderer,shelfData,phone=false,prepare=null){
  const size=new T.Vector2()
  const hdr=renderer.extensions.has('EXT_color_buffer_float')&&renderer.extensions.has('OES_texture_float_linear')
  const type=hdr?T.HalfFloatType:T.UnsignedByteType
@@ -302,6 +302,9 @@ export function gallery(renderer,shelfData){
  return (world,view,quality,wet,inside,cabin=null,cabinEye=view,film=null,plate=null)=>{
   if(plate)size.set(plate.width,plate.height)
   else renderer.getDrawingBufferSize(size)
+  // Avoid a multisample colour/depth resolve on lightweight touch frames.
+  const samples=phone&&!quality?0:2
+  if(full.samples!==samples){full.dispose();full.samples=samples}
   if(full.width!==size.x||full.height!==size.y){
    full.setSize(size.x,size.y);small.setSize(Math.ceil(size.x/4),Math.ceil(size.y/4));blur.setSize(Math.ceil(size.x/8),Math.ceil(size.y/8))
   }
@@ -315,6 +318,7 @@ export function gallery(renderer,shelfData){
   // Only the water mesh and active foam move to the second target. No repeat draw
   // of the opaque world and no water pass at altitude, indoors or below the near-surface zone.
   renderer.setRenderTarget(full)
+  if(prepare&&!plate&&!cabin&&!inside&&!prepare())prepare=null
   // The near ocean is composited from its own colour and depth.
   // Non-depth-writing foam belongs on that surface, not the seabed.
   // Share the existing buffers, draw each active strip once. Preserve

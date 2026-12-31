@@ -42,3 +42,66 @@
 #screen137 #expand137{min-height:44px;width:100%}
 #screen137 #expand137:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 #screen137 #tips137 p{font-size:15px;line-height:1.55;text-align:left;margin:8px 0;white-space:normal}
+
+/* Phone controls share one anchor for the stick and its release target. */
+.touch #hud{
+ --stick137:clamp(102px,29vmin,134px);
+ --inset137:clamp(4px,2vmin,12px);
+ --tab137:clamp(78px,23vmin,106px)
+}
+.touch #hud #pad{width:var(--stick137);left:calc(var(--left) + var(--inset137));bottom:calc(var(--base) + var(--inset137));background:radial-gradient(#14283342,#172c3b58 63%,#fdf9e933);border-color:#fff5d99c;touch-action:none}
+.touch #hud #route137{
+ position:absolute;bottom:calc(var(--base) + var(--inset137) + var(--stick137) + 10px);
+ left:calc(var(--left) + var(--inset137) + var(--stick137)*.5);
+ transform:translateX(-50%);width:104px;min-height:44px;padding:4px;
+ color:#fff;border:1px solid #fff6d9a6;border-radius:14px;
+ background:#0c202cb5;touch-action:manipulation;font-size:15px;font-weight:650
+}
+.touch #hud #route137:is(.armed,.active,:active){
+ background:#ffe5a9;color:#34230e;text-shadow:none;border-color:#fff4d8;box-shadow:0 0 0 3px #fcd69f44
+}
+.touch #hud #pad.armed i{background:#ffe1a0}
+.touch #hud #radar{width:var(--tab137);pointer-events:auto;cursor:pointer;touch-action:manipulation}
+.touch #hud #radar:focus-visible,.touch #hud :is(#navstrip,#handset) button:focus-visible{outline:3px solid #ffe6a8;outline-offset:3px}
+.touch #hud:has(#radar:not([hidden])) #chart{display:none}
+.touch #hud:has(#handset:not([hidden])) #navstrip{right:calc(var(--right) + var(--tab137) + 10px);top:var(--top);gap:5px}
+.touch #hud:has(#radar[hidden]) #navstrip{right:var(--right)}
+.touch #hud #navstrip button{min-width:46px;min-height:44px;border-radius:14px;background:#0e2332a8;border:1px solid #fff3;margin:0;font-size:14px}
+.touch #hud #acts{width:0;height:0;overflow:visible;pointer-events:none;right:calc(var(--right) + var(--inset137));bottom:calc(var(--base) + var(--inset137))}
+.touch #hud #acts button{
+ position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;
+ right:var(--x137);bottom:var(--y137);width:var(--size137,48px);height:var(--size137,48px);
+ border-radius:50%;border:1px solid #fff7dd9c;color:#fff;background:#102433b8;
+ box-shadow:inset 0 1px 2px #fff2,0 2px 5px #0b141b40;
+ font-size:14px;letter-spacing:0;line-height:1.12;font-weight:600;padding:2px
+}
+.touch #hud #acts [data-slot="0"]{--x137:9px;--y137:10px;--size137:78px;background:#ffecbded;color:#372712;border:2px solid #fff6db;text-shadow:none;font-size:18px;font-weight:700;box-shadow:0 0 0 4px #4126034d,inset 0 -4px 8px #efba6655}
+.touch #hud #acts [data-slot="1"]{--x137:103px;--y137:2px;--size137:62px;font-size:16px;background:#163248d6;border-color:#fff1c6}
+.touch #hud #acts [data-slot="2"]{--x137:91px;--y137:75px;--size137:54px}
+.touch #hud #acts [data-slot="3"]{--x137:26px;--y137:102px}
+.touch #hud #acts [data-slot="4"]{--x137:157px;--y137:68px}
+.touch #hud #acts [data-slot="5"]{--x137:180px;--y137:9px}
+.touch #hud #acts [data-slot="6"]{--x137:216px;--y137:68px}
+.touch #hud #acts [data-slot="7"]{--x137:239px;--y137:9px}
+.touch #hud #acts button:is(:active,[aria-pressed="true"]){background:#945217ed;border-color:#fff1cf;color:white;box-shadow:0 0 0 3px #fff1c686}
+@media(orientation:landscape){
+ .touch #hud #cue{max-width:max(135px,calc(100vw - var(--left) - var(--right) - 460px))}
+}
+@media(max-height:310px){
+ .touch #hud{--stick137:96px;--tab137:68px;--inset137:1px}
+ .touch #hud #acts [data-slot="3"]{--y137:92px}
+ .touch #hud #acts [data-slot="0"]{--size137:70px}
+}
+@media(orientation:portrait){
+ .touch #hud{--stick137:96px;--inset137:0px}
+ .touch #hud #acts [data-slot="4"]{--x137:108px;--y137:137px}
+ .touch #hud #acts [data-slot="5"]{--x137:40px;--y137:161px}
+ .touch #hud #acts [data-slot="6"]{--x137:105px;--y137:195px}
+ .touch #hud #acts [data-slot="7"]{--x137:39px;--y137:222px}
+}
+@media(orientation:landscape) and (max-height:326px){
+ .touch #hud #arrival{top:calc(var(--top) + 52px);max-width:32vw;font-size:13px}
+ .touch #hud:has(#metrics:not([hidden])) #arrival{top:calc(var(--top) + 74px);padding-block:0}
+ .touch #hud #instrument{line-height:1.2}
+ .touch #hud #metrics{margin-top:0}
+}

@@ -25,7 +25,7 @@ function compact(raw,s){
  if(s.context||s.error)return raw
  if(s.mount){
   if(s.prefs.touch&&s.deer108&&/^(W \+ Q 回城堡|回城堡　·)/.test(raw))
-   return s.deerGuide108?'回堡中　·　點接手或推搖桿':'點回堡沿山徑走　·　可隨時下騎' 
+   return s.deerGuide108?'回堡中　·　點停止導航或推搖桿':'點回堡沿山徑走　·　可隨時下騎'
   // Compact only the cruising legend. Keep all terrain and dismount messages.
   if(!raw.startsWith('W 前進')||!raw.endsWith('W + Q 回起點'))return raw.replace(/\bB\b/g,'E')
   return s.prefs.touch?'搖桿進退轉向　·　跨越　·　回程或下騎':'W S 進退　A D 轉向　·　空白 跨越　W + Q 回程　E 下騎'
@@ -85,11 +85,11 @@ export function nextStep(s){
   }
   return pad?'點「起飛」展翼　·　手帳可選目的地':'F　展翼起飛　·　M　選目的地'
  }
- if(s.autoForward)return '自動導航　·　Q 停止'
+ if(s.autoForward)return pad?'自動導航中　·　推搖桿接手':'自動導航　·　Q 停止'
  if(s.routeLock)return pad?'前推往跑道　·　放開就停':'W　沿路線前進　·　放開就停'
  if(!s.mini&&s.stopped)return pad?'點「分拆」試試小堡　·　也可直接前進':'E　拆出小堡　·　也可直接按 W 前進'
  if(s.move)return pad?'把搖桿推到底可以加速':'Shift　加速　·　Q　鎖定跑道路線'
- return pad?'點「引路」後前推，前往跑道':'Q　鎖定跑道　·　W　前進'
+ return pad?'上拉至導航框放手，前往跑道':'Q　鎖定跑道　·　W　前進'
 }
 export function instruments(s){
  const raw=$('hint').textContent,sky=s.sky
@@ -129,25 +129,26 @@ export function instruments(s){
 // Prefer the visible touch action to a keystroke. Translate chords
 // before individual keys so a prompt never strands a "+" or "按".
 export function touchText(raw,s={}){
+ if(raw.startsWith('自動導航中'))return '自動導航中　·　推搖桿接手'
  const back=s.fish?'回航':s.foot&&!s.inner?'回堡':'折返'
  if(s.mount)raw=raw.replace(/再按 C 或 [BE] 下騎/g,'再點「回程」或「下騎」')
   .replace(/再按 [BE]/g,'再點「下騎」').replace('S 退後','搖桿後拉')
- raw=raw.replace(/W *[+] *Q */g,'點「'+(s.broom?'回鐘樓':s.mount?'回程':s.plane||s.skiff||s.toBow108?'回航':s.toYard108||s.channel108?'折返':'引路')+'」').replace('Q 或移動鍵接手','點接手或推搖桿')
+ raw=raw.replace(/W *[+] *Q */g,'上拉至導航框放手，').replace('Q 或移動鍵接手','點停止導航或推搖桿')
  return raw
-  .replace(/按住\s*W\s*點\s*Q\s*/g,'點「引路」後前推')
-  .replace(/已鎖定路線　·　W 前進　·　再按 Q 解鎖/g,'往前推，點「解鎖」可自由走')
-  .replace(/再按 Q 解鎖/g,'點「解鎖」')
-  .replace(/(?:按\s*)?Q\s*鎖定路線(?:，W 前進)?/g,'點「引路」後前推')
-  .replace(/Q 鎖定，W\s*/g,'點「引路」後前推')
+  .replace(/按住\s*W\s*點\s*Q\s*/g,'上拉至導航框放手')
+  .replace(/已鎖定路線　·　W 前進　·　再按 Q 解鎖/g,'往前推，點「停止導航」可自由走')
+  .replace(/再按 Q 解鎖/g,'點「停止導航」')
+  .replace(/(?:按\s*)?Q\s*鎖定路線(?:，W 前進)?/g,'上拉至導航框放手')
+  .replace(/Q 鎖定，W\s*/g,'上拉至導航框放手')
   .replace(/(?:按\s*)?Z\s*跟隨/g,'點「跟隨」')
   .replace(/(?:按\s*)?Z\s*(?:停駐|停留|原地等候)/g,'點「停駐」')
   .replace('沿草坡靠近，等城堡轉身放梯。','推動搖桿靠近，推到底奔跑')
   .replace(/C\s*或\s*Esc\s*恢復手動/g,'點「接手」恢復手動')
-  .replace(/(?:按住\s*)?Q\s*\+\s*W\s*/g,'點「引路」後前推')
+  .replace(/(?:按住\s*)?Q\s*\+\s*W\s*/g,'上拉至導航框放手')
   .replace(/(?:按住\s*)?C\s*\+\s*W\s*(?:回堡|回航|折返)?/g,'按住「'+back+'」')
   .replace(/(?:按住\s*)?J\s*\+\s*W\s*/g,'點「互動」再前推')
   .replace(/(?:按\s*)?C\s*對準/g,'點「'+back+'」對準')
-  .replace(/Q\s*對準/g,'點「引路」對準')
+  .replace(/Q\s*對準/g,'上拉導航')
   .replace(/(?:按\s*)?Esc\s*留在堡內/g,'留在堡內')
   .replace(/(?:按\s*)?Esc\s*取消/g,'點「取消」')
   .replace(/(?:按\s*)?Enter\s*穿過門/g,'點「出門」')
@@ -162,7 +163,7 @@ export function touchText(raw,s={}){
   .replace(/(?:按\s*)?\bM\b\s*(?:換區|地圖)/g,'手帳')
   .replace(/(?:按\s*)?\bK\b\s*存檔/g,'選單存檔')
   .replace(/(?:按\s*)?\bF\b\s*展翼/g,'點「起飛」')
-  .replace(/放開\s*Q\s*/g,'點「解鎖」')
+  .replace(/放開\s*Q\s*/g,'點「停止導航」')
   .replace(/(?:按住\s*|按\s*)?\b(?:[WASDXQCEIGBNFJVTRHKMLPZ]|Shift|Enter|Esc|Space)\b\s*/g,'')
   .replace(/\s*·\s*$/,'').trim()
 }

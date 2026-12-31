@@ -29,9 +29,9 @@ import {checkpoints105} from './checkpoints105.mjs.js'
 import {travelStore,shelf,normalizePrefs,visitsOnly} from './keepsakes.mjs.js'
 import {paintMap,setMark,bindMarks,chartCoordinates,refreshMap,trackMapGuards,showSketch,plain,entriesMode,bookWaypoints,compassPoint} from './cartography.mjs.js'
 import {journal} from './booklet.mjs.js'
-import {controls} from './thumbs.mjs.js'
+import {controls} from './thumbs.mjs.js?v=137s4'
 import {linearLook} from './look101.mjs.js'
-import {instruments,touchText} from './instruments.mjs.js'
+import {instruments,touchText} from './instruments.mjs.js?v=137s4'
 import {offerForage,paddockHint} from './dune/paddock.mjs.js'
 import {direction,forestTrack,atRoots,missedClearing,fromCreek,stride as ridgeStep,onRidge,clearing as ridgePause,pendingGlade,gladeAim} from './ridge.mjs.js'
 import {clearing} from './clearing90.mjs.js'
@@ -40,11 +40,11 @@ import {journey,flightGate126} from './navigator.mjs.js'
 import {thresholds} from './threshold.mjs.js'
 import {stops52 as stops50} from './cabin-plan.mjs.js'
 import {daylight,advanceTime,loadTime,almanacSave,restUntil,dialTime} from './almanac.mjs.js'
-import {wheelhouse} from './wheelhouse.mjs.js'
+import {wheelhouse} from './wheelhouse.mjs.js?v=137s4'
 import {loadSpray} from './art/foam.mjs.js'
 import {loadScenery} from './art/specimens.mjs.js'
 import {loadCharts} from './art/weathering.mjs.js'
-import {gallery} from './art/finish.mjs.js'
+import {gallery} from './art/finish.mjs.js?v=137s4'
 import {song,sing} from './echo-sea.mjs.js'
 import {gearbox,stairPlayer,movie} from './transfer.mjs.js'
 import {contacts43} from './contact-fx.mjs.js'
@@ -95,7 +95,7 @@ import {mooring,soundings} from './voyage.mjs.js'
 import {threshold} from './threshold90.mjs.js'
 import {wayside,marginNote} from './wayside91.mjs.js'
 import {wayside92} from './art/wayside92.mjs.js'
-import {course,firstPhoto128} from './course90.mjs.js'
+import {course,firstPhoto128} from './course90.mjs.js?v=137s4'
 import {manual} from './fieldbook77.mjs.js'
 import {invite,observation111} from './travelers90.mjs.js'
 import {inArch} from './nooks.mjs.js'
@@ -119,7 +119,7 @@ renderer.shadowMap.type=T.PCFShadowMap
 import {glass90} from './mist90.mjs.js'
 const canvas=renderer.domElement;document.body.prepend(canvas)
 const updateGlass=glass90(canvas)
-const drawGallery=gallery(renderer,shelf52),studio77=darkroom77(renderer,drawGallery)
+const drawGallery=gallery(renderer,shelf52,mobile137,mobile137?prepareCabin137:null),studio77=darkroom77(renderer,drawGallery)
 const saveStore=travelStore(),known=new Set(),way=compass(i=>known.add(i))
 const prefs=normalizePrefs(await Promise.race([
  shelf('prefs').catch(()=>null),new Promise(resolve=>setTimeout(()=>resolve(null),3000))
@@ -332,6 +332,25 @@ function clearNotice(){
  clearTimeout(toastTimer);guideMessage126=false;messageStage='';$('toast').textContent=''
 }
 function notice(msg,stage='',guide=false){guideMessage126=guide;messageStage=stage;if(screen==='play'&&hidden&&!document.body.classList.contains('shooting77'))msg='';msg=phrasing(msg,routeLock);if(prefs.touch)msg=touchText(msg);clearTimeout(toastTimer);$('toast').textContent=msg;toastTimer=setTimeout(clearNotice,3100)}
+// Only reduce the game canvas under sustained load. Exclude interruptions
+// and loading spikes. HUD, stick, map and menus stay at screen resolution.
+let scale137=1,frames137=0,elapsed137=0,quiet137=0,restore137=true
+function pace137(delta,stamp){
+ if(delta<=0||delta>120||stamp<quiet137||!window.ready||screen!=='play'||
+    quality||finder.active||document.hidden||away){
+  frames137=elapsed137=0;return
+ }
+ frames137++;elapsed137+=delta
+ if(elapsed137<2400)return
+ const mean=elapsed137/frames137
+ elapsed137=frames137=0
+ if(mean>44&&scale137===1)scale137=.85
+ else if(mean<35&&scale137<1&&restore137){
+  restore137=false;scale137=1
+ }else return
+ quiet137=stamp+12000
+ configure()
+}
 function configure(){
  const w=innerWidth,h=innerHeight
  camera.aspect=w/h
@@ -339,9 +358,9 @@ function configure(){
  else camera.clearViewOffset()
  camera.updateProjectionMatrix()
  const budget137=mobile137?(quality?1050000:520000):(quality?1900000:910000)
- const dpr=min(devicePixelRatio,quality?1.35:1,Math.sqrt(budget137/(w*h)))
- if(renderer.getPixelRatio()!==dpr)renderer.setPixelRatio(dpr)
- if(canvas.width!==Math.floor(dpr*w)||canvas.height!==Math.floor(dpr*h))renderer.setSize(w,h,false)
+ const dpr=min(devicePixelRatio,quality?1.35:1,Math.sqrt(budget137/(w*h)))*(mobile137&&!quality?scale137:1)
+ if(renderer.getPixelRatio()!==dpr||canvas.width!==Math.floor(dpr*w)||canvas.height!==Math.floor(dpr*h))
+  renderer.setDrawingBufferSize(w,h,dpr)
  renderer.shadowMap.enabled=quality
  $('quality').textContent=quality?'畫質　精緻':'畫質　輕量'
 }
@@ -400,6 +419,7 @@ const pane=document.createElement('div')
 pane.id='thresholdView';pane.hidden=true;pane.setAttribute('aria-hidden','true');document.body.append(pane)
 function closePeek(){doors.cancel();pane.hidden=true}
 function enterRoom(back=false){
+ cabinEntered137=true;disposeWarm137()
  insideBridge=true;shipAngle=yaw=s.yaw;pitch=.113;lookout=true;telescope=false
  bridge.enter(back);bridge.turn(doors.index,doors.has(4));keys.clear();fast=false;lastUI=0
  resetWalker();cabinCam.reset();bridge.room.add(traveler,avatar.fore)
@@ -1021,8 +1041,8 @@ let inspectUntil109=0,bookSide109=false
 let wave=0,gesture='wave',jumpBuffer=0,subjectAz=null,walkingEye=false
 // A navigation bearing belongs to the steering input. A player orbit has
 // precedence over any automatic composition until explicitly re-aimed.
-let manualLook=false
-function setLook(){manualLook=true;if(telescope)telescope=false}
+let manualLook=false,lastLook137=-Infinity
+function setLook(){lastLook137=performance.now();manualLook=true;if(telescope)telescope=false}
 function resetWalker(rebase=true){
  brakeWalk=false
  releaseGuide();avatar.reset(rebase);chase.reset();wave=0;jumpBuffer=0;gesture='wave';subjectAz=null;walkingEye=false;manualLook=false
@@ -2004,6 +2024,7 @@ function releaseInputs(){
 }
 const pad=controls(canvas,{
  cancelLook:orbit101.clear,
+ steering:()=>!!(autoForward||routeLock||mounts.state?.toCastle||mounts.state?.returning||wings.state?.returning||trial.state?.returning||broom.state?.returning||shuttle.riding&&shuttle.info().guiding108),
  auto:()=>!!(cruise||onTrail||relay)&&!insideBridge,press,down,up:k=>{if(!physical.has(k))keys.delete(k)},
  capture:()=>screen==='play'||screen==='map'&&chartHidden,
  pick:(x,y)=>finder.place(x,y),photographing:()=>finder.active,
@@ -2288,7 +2309,7 @@ function select(i,pier=aim===9&&southBound){
  $('chapter').textContent=known.has(i)?'已到訪':'旅行標記'
  $('mileage').textContent=compassPoint(pos,berth)+'　／　'+units(proximity(pos,berth))+(i===9?(southChoice?'　海拔 1154 m':'　海拔 810 m'):'')+(lane?'　海路':'')
  const advice=i===9?(southChoice?'徒步約 2 公里。下堡按 Q + W 到坡口，E 入城。':'G 下堡，W + Q 到升降口。E 入園後循指引獻花、喚醒蓮池，進控制室開啟九層。'):i===16&&!discovered?'沿著紅花田的石牆，看看高地另一側。':known.has(i)||surveying?detail:tips[i]
- $('note').textContent=(free109.includes(i)?'自由探索，不影響主線。':'')+(i===9?'':films[i][1].replace('延伸 · ','')+'。')+(prefs.touch&&i===9?(southChoice?'徒步約 2 公里。下堡點「引路」再前推到坡口，再點「入城」。':'下堡後引路到月泉門。入園先到守望碑獻花，再去控制室開啟九層。'):prefs.touch?touchText(phrasing(advice)):phrasing(advice))
+ $('note').textContent=(free109.includes(i)?'自由探索，不影響主線。':'')+(i===9?'':films[i][1].replace('延伸 · ','')+'。')+(prefs.touch&&i===9?(southChoice?'徒步約 2 公里。下堡上拉至導航框放手到坡口，再點「入城」。':'下堡後引路到月泉門。入園先到守望碑獻花，再去控制室開啟九層。'):prefs.touch?touchText(phrasing(advice)):phrasing(advice))
  mapAction()
  $('seaLeg').setAttribute('d',lane);route.style.display=lane?'none':''
  for(const [k,n] of Object.entries({x1:pos.x,z1:pos.z,x2:berth.x,z2:berth.z}))route.setAttribute(k.replace('z','y'),n*.1)
@@ -3399,10 +3420,10 @@ function travelCue(key,room,onFoot){
   const r=atRide()
   if(r)return tip('E '+(r.service===wings?'駕駛':'騎乘')+r.label,'互動・'+r.label)
   if(hypot(pos.x-5966,pos.z-2587)<55){
-   if(invitedRide())return tip('按住 W 點 Q，慢步走到鹿身旁','點「引路」再前推，慢步走近')
+   if(invitedRide())return tip('按住 W 點 Q，慢步走到鹿身旁','上拉至導航框放手，慢步走近')
    const call=wood.signal(pos)
    if(call?.includes('鹿'))return tip('E 招呼，走近後再按 E 騎乘','先招呼赤鞍鹿，再走近騎乘')
-   if(ridge&&missedClearing(pos,'deer'))return tip('按住 W 點 Q，沿山徑回林坡','點引路，沿山徑回林坡')
+   if(ridge&&missedClearing(pos,'deer'))return tip('按住 W 點 Q，沿山徑回林坡','上拉導航，沿山徑回林坡')
    return '到湖畔林坡停步招呼，再靠近赤鞍鹿'
   }
   if(local(pos)?.id===1||outing(pos)?.id===1)return '到跑道紅旗旁找木翼機'
@@ -3442,14 +3463,14 @@ function travelCue(key,room,onFoot){
   }
   if(s.mini)return tip('平地停穩，E 組回大堡','平地停穩，重組大堡')
   if(fish.active){
-   if(key==='dive')return inDeepRoute(s)?tip('按住 W 點 Q，隨魚群下潛','點引路後向前推，隨魚群下潛'):tip('X 下潛，空白鍵上浮','用下潛和上浮控制深度')
+   if(key==='dive')return inDeepRoute(s)?tip('按住 W 點 Q，隨魚群下潛','上拉至導航框放手，隨魚群下潛'):tip('X 下潛，空白鍵上浮','用下潛和上浮控制深度')
    if(key==='return'&&inDeepRoute(s)&&fish.position?.y< -3)return '沿水門遊覽，回到水面再煮早餐'
    return tip('上浮停穩，E 回裝大堡','上浮停穩，回裝大堡')
   }
   if(key==='lead')return leadHint118()||'回大堡換人'
   if(key==='cabin'&&room)return tip('從舵前按 S，往後到起居室','從舵前往後走到起居室')
   if(key==='dive'){
-   if(proximity(s,{x:8352,z:4158})<17)return tip('按住 W 點 Q，沿浮標出海','點引路後向前推，沿浮標出海')
+   if(proximity(s,{x:8352,z:4158})<17)return tip('按住 W 點 Q，沿浮標出海','上拉至導航框放手，沿浮標出海')
    if(inDeepRoute(s)&&s.mode==='swim')return tip('停穩後 E 放出甲骨魚','停穩後放出甲骨魚')
    if(cruise&&aim===21)return '到雙燈間停穩後放艇'
    return tip('M 選海底王國，前往雙燈','手帳選海底王國，前往雙燈')
@@ -3467,7 +3488,7 @@ function travelCue(key,room,onFoot){
  if(key==='friend'&&closeFriend())return tip('E 交談，聽聽對方的故事','互動・聽聽對方的故事')
  return forestCue(key)
 }
-import {itinerary101,route101 as chapters109,free109,carry112} from './guide101.mjs.js'
+import {itinerary101,route101 as chapters109,free109,carry112} from './guide101.mjs.js?v=137s4'
 import {stop101} from './stops101.mjs.js'
 function route101(){
  return itinerary101(flags.save().ids,party.save().met,friendPins,lessons.read().steps,journey112)
@@ -3488,10 +3509,10 @@ function teach101(done){
   return cue('W+Q','回燈影湯屋，替小宵取藥','穿過隧道，從紅橋前往西棧道','引路')
  if(foot&&!inner&&passage90.outward)return autoForward?cue('Q','沿燈火回到草坡','再按 Q 停下'):cue('W','沿燈火回到草坡','直走出隧道，或按住 W 點 Q 引路')
  const boarding=()=>boardedHere()?cue('E','登上城堡','走上放下的梯子','登堡'):
-  cue('W+Q','跑回梯口','按住 W 點 Q，抵達後按 E 登堡','引路','前推再點引路，等城堡放下梯子')
- const go=title=>autoForward?cue('Q','可以放手了','再按 Q 停下，方向鍵可接手','解鎖','點解鎖停止導航'):
+  cue('W+Q','跑回梯口','按住 W 點 Q，抵達後按 E 登堡','引路','上拉至導航框放手，等城堡放梯')
+ const go=title=>autoForward?cue('Q','可以放手了','再按 Q 停下，方向鍵可接手','停止導航','推搖桿接手，或點停止導航'):
   routeLock?cue('W',title,'先鎖方向時，放開 W 就停'):
-  walking?cue('W+Q','學會自動前進','按住 W 再點 Q，接著兩手都能放開','引路','保持前推，點引路後放手'):
+  walking?cue('W+Q','學會自動前進','按住 W 再點 Q，接著兩手都能放開','↑ 導航','搖桿上拉到導航框，放手前進'):
   cue('W',title,'先按住 W 往前走','前推','先往前推搖桿')
  if(greeting&&foot){
   if(morning.walking||morning.reading)return false
@@ -3783,7 +3804,7 @@ function showStatus(){
  if(mounts.state?.id===8&&!mounts.state.note&&(mounts.state.phase==='ride'||mounts.state.returning))
   $('hint').textContent=mounts.state.returning?'回起點　·　Q 或移動鍵接手　·　E 下騎':'W + Q 回起點　·　空白跨越　·　E 下騎'
  if(routeLock&&prompt&&v.stage==='foot'&&!inner&&!insideBridge&&prompt.length<27)
-  $('hint').textContent+=prefs.touch?'　·　再點引路可自由走':'　·　Q 自由走'
+  $('hint').textContent+=prefs.touch?'　·　推搖桿可接手':'　·　Q 自由走'
  const routeState=$('routeState')
  routeState.hidden=!routeLock||prefs.touch
  if(routeLock)routeState.textContent=autoForward?'Q　停止導航':'Q　解除鎖定'
@@ -3825,7 +3846,7 @@ function showStatus(){
  // action or divert the lesson, navigation, camera or greeting controls.
  const mate=party.buddy&&outdoor()&&!hidden&&!finder.active&&!talents.active&&!first&&
   !routeLock&&!onTrail&&!relay&&!autoForward&&!s.error&&!prompt&&!boardedHere()&&!flags.near(pos)&&
-  !$('toast').textContent&&(lesson.hidden||['M','手帳','W+Q','引路','W','前推'].includes(lesson.dataset.key101))&&
+  !$('toast').textContent&&(lesson.hidden||['M','手帳','小地圖','W+Q','引路','↑ 導航','W','前推'].includes(lesson.dataset.key101))&&
   !port.indoor(pos)&&party.companion(pos)
  speech.observe(camera,mate,mate&&observation111(mate.id,pos,distance,daylight,tour.rain))
  const exit=$('returnGuide')
@@ -3843,6 +3864,60 @@ const eyelids103=document.createElement('div')
 eyelids103.id='eyelids103';eyelids103.hidden=true
 eyelids103.setAttribute('aria-hidden','true')
 document.body.append(eyelids103)
+// WebKit may postpone pipeline work until the first real draw. Prime a
+// single material each frame against a tiny target, not the visible game.
+// All geometry, textures and materials remain owned by the game.
+let cabinQueue137=null,cabinEntered137=false
+function disposeWarm137(){
+ cabinQueue137?.target.dispose()
+ cabinQueue137=null
+}
+function prepareCabin137(){
+ if(cabinEntered137)return false
+ if(!window.ready||document.hidden||insideBridge||screen==='map'||finder.active)return true
+ // Let the opening walk and title do the work. Do not add upload
+ // pressure during manual movement or while the player turns the camera.
+ if(screen==='play'&&(pad.pad.drive||pad.pad.strafe||physical.size||autoForward||
+    cruise||onTrail||performance.now()-lastLook137<250))return true
+ if(!bridge.prepare())return true
+ if(!cabinQueue137){
+  const reps=new Map(),stage=new T.Scene()
+  function collect(o){
+   if(o.isLight){stage.add(o.clone());return}
+   const m=o.material
+   if(!o.isMesh||!m||Array.isArray(m)||o.isInstancedMesh||o.isSkinnedMesh)return
+   const key=[m.type,m.customProgramCacheKey(),m.side,m.transparent,m.vertexColors,
+    !!m.map,!!m.normalMap,!!m.roughnessMap,!!m.metalnessMap,!!m.alphaTest,!!m.bumpMap,!!m.alphaMap,
+    !!m.emissiveMap,!!m.flatShading,m.vertexShader,m.fragmentShader].join(':')
+   if(!reps.has(key))reps.set(key,o)
+  }
+  bridge.room.traverse(collect)
+  traveler.traverse(collect)
+  const source=renderer.getRenderTarget()
+  const target=new T.WebGLRenderTarget(2,2,{type:source.texture.type,samples:source.samples})
+  const queue=[...reps.values()]
+  cabinQueue137={stage,target,queue,compiled:0}
+ }
+ const job=cabinQueue137,{stage,target,queue}=job
+ const previous=renderer.getRenderTarget()
+ try{
+  renderer.setRenderTarget(target)
+  // Give the GPU several frames to link before drawing the first sample.
+  if(job.compiled<queue.length){
+   const o=queue[job.compiled++],m=new T.Mesh(o.geometry,o.material)
+   m.frustumCulled=false;queue[job.compiled-1]=m
+   renderer.compile(m,castleEye.inside,stage)
+   if(job.compiled<6&&job.compiled<queue.length)return true
+  }
+  const m=queue.shift()
+  if(m){
+   job.compiled--;stage.add(m)
+   try{renderer.render(stage,castleEye.inside)}finally{stage.remove(m)}
+  }
+ }finally{renderer.setRenderTarget(previous)}
+ if(!queue.length){disposeWarm137();return false}
+ return true
+}
 let next137=0
 function frame(stamp){
  // Keep the fixed simulation time step. Pace only the lightweight touch view.
@@ -3850,6 +3925,7 @@ function frame(stamp){
   if(stamp<next137-1){requestAnimationFrame(frame);return}
   next137=Math.max(stamp-8,next137||stamp)+1000/30
  }else next137=0
+ if(mobile137)pace137(stamp-now,stamp)
  const dt=clamp((stamp-now)/1000,0,.12);now=stamp
  if(post113.active){if(!away)post113.advance(dt);requestAnimationFrame(frame);return}
  // A visible mobile page can lose focus to browser controls before its first frame.

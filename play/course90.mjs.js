@@ -1,4 +1,4 @@
-import {display101,keyFeedback125} from './guide101.mjs.js'
+import {display101,keyFeedback125} from './guide101.mjs.js?v=137s4'
 // Match actions to outcomes. A player can detour, skip or return to a page.
 // The existing fieldbook owns the full key and touch tables.
 const steps=[
