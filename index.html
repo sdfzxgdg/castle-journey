@@ -79,7 +79,8 @@ summary{cursor:pointer;padding:8px 0}code{overflow-wrap:anywhere;font-size:12px}
 @media(max-width:800px),(max-aspect-ratio:1/1){.thumbs{display:none}.caption{order:1}#back{order:0}#next{order:2}.roll{display:contents}.controls{justify-content:space-between}.caption b{font-size:20px}#place{font-size:16px}.brand{gap:9px;font-size:11px}.brand img{width:32px}header nav{gap:12px}.info{font-size:13px}.info svg{display:none}}
 @media(max-aspect-ratio:1/1){
  main{min-height:570px;background:#0b1220}
- .pictures picture:first-child{height:calc(100% - 90px - max(22px,env(safe-area-inset-bottom)));mask-image:linear-gradient(black 84%,transparent);-webkit-mask-image:linear-gradient(black 84%,transparent)}
+ .pictures picture{height:calc(100% - max(0px,175px + env(safe-area-inset-bottom) - 22svh));mask-image:linear-gradient(black 83%,transparent);-webkit-mask-image:linear-gradient(black 83%,transparent)}
+ .quiet .pictures picture{height:100%;mask-image:none;-webkit-mask-image:none}
  .caption{gap:8px}
  .track{width:clamp(26px,10vw,46px)}
  #place{white-space:nowrap;letter-spacing:.14em;margin-left:3px}
@@ -87,12 +88,12 @@ summary{cursor:pointer;padding:8px 0}code{overflow-wrap:anywhere;font-size:12px}
  header{top:max(12px,env(safe-area-inset-top))}
  .controls{bottom:max(22px,env(safe-area-inset-bottom))}
  .cover{inset:0;transform:none;width:auto}
- .cover h1{position:absolute;left:6%;top:12%;width:min(44vw,24vh)}
+ .cover h1{position:absolute;left:50%;transform:translateX(-50%);top:max(10.5%,calc(env(safe-area-inset-top) + 50px));width:min(46vw,23svh)}
  h1 span{font-size:clamp(15px,3.6vw,22px)}
- .pictures img{object-position:var(--mobile,64%) center}
+ .pictures img{object-position:50% 54%}
  .download{position:absolute;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 86px);left:50%;transform:translateX(-50%);margin:0;white-space:nowrap;padding:14px 27px;font-size:15px}
  .size{position:absolute;left:0;right:0;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 58px);font-size:11px}
- .shade{background:linear-gradient(150deg,#091329aa,transparent 44%),linear-gradient(to top,#080e1ef5,transparent 38%)}
+ .shade{background:linear-gradient(180deg,#09132999,rgba(10,21,43,.24) 20%,transparent 34%),linear-gradient(to top,#070f1ee6,transparent 33%)}
  .download:hover{transform:translateX(-50%)}
 }
 @media(max-width:355px){.brand{font-size:10px;letter-spacing:.13em}header nav{gap:8px}.caption{gap:5px}#place{font-size:14px}.track{width:20px}}
@@ -103,11 +104,11 @@ summary{cursor:pointer;padding:8px 0}code{overflow-wrap:anywhere;font-size:12px}
 <body>
 <main id="gallery" aria-label="風行・城堡遠行 遊戲實拍">
 <div class="pictures">
-<picture class="current" style="--mobile:64%"><source media="(max-aspect-ratio:1/1)" srcset="views/field.jpg"><img src="views/meadow.jpg" fetchpriority="high" alt="綠帽旅人站在草原上，望向夕陽下的移動城堡"></picture>
-<picture style="--mobile:73%"><img fetchpriority="low" src="views/flight.jpg" alt="城堡展開雙翼，飛越暮光中的海島"></picture>
-<picture style="--mobile:53%"><img fetchpriority="low" src="views/cove.jpg" alt="白色石壁包圍的藍色海灣"></picture>
-<picture style="--mobile:74%"><img fetchpriority="low" src="views/beacon.jpg" alt="紅白燈塔和晚霞下的港灣"></picture>
-<picture style="--mobile:74%"><img fetchpriority="low" src="views/clouds.jpg" alt="雲海上的空中島嶼"></picture>
+<picture class="current"><source media="(max-aspect-ratio:1/1)" srcset="portrait/grass.jpg"><img src="views/meadow.jpg" fetchpriority="high" alt="綠帽旅人站在草原上，望向夕陽下的移動城堡"></picture>
+<picture><source media="(max-aspect-ratio:1/1)" srcset="portrait/port.jpg"><img fetchpriority="low" src="views/flight.jpg" alt="城堡展開雙翼，飛越暮光中的海島"></picture>
+<picture><source media="(max-aspect-ratio:1/1)" srcset="portrait/cove.jpg"><img fetchpriority="low" src="views/cove.jpg" alt="白色石壁包圍的藍色海灣"></picture>
+<picture><source media="(max-aspect-ratio:1/1)" srcset="portrait/light.jpg"><img fetchpriority="low" src="views/beacon.jpg" alt="紅白燈塔和晚霞下的港灣"></picture>
+<picture><source media="(max-aspect-ratio:1/1)" srcset="portrait/island.jpg"><img fetchpriority="low" src="views/clouds.jpg" alt="雲海上的空中島嶼"></picture>
 </div>
 <div class="shade"></div>
 <header><div class="brand"><img src="compass.svg" alt="">CASTLE JOURNEY</div>
@@ -137,9 +138,16 @@ summary{cursor:pointer;padding:8px 0}code{overflow-wrap:anywhere;font-size:12px}
 <script>
 const $=s=>document.querySelector(s), main=$('main'), photos=[...document.querySelectorAll('picture')],info=$('dialog'),clean=$('#clean')
 const names=['霍爾草原','柯里柯港','紅豬海岬','東岬風口','天空之城']
+const portrait=matchMedia('(max-aspect-ratio:1/1)')
+const views=photos.map(p=>p.querySelector('img'))
+const portAlt=views[1].alt
+function syncOrientation(){
+ views[1].alt=portrait.matches?'暮光下的柯里柯港，帆船停在紅瓦小鎮前':portAlt
+ if(!portrait.matches)buttons.forEach((btn,n)=>{if(!btn.firstChild.src)btn.firstChild.src=views[n].src})
+}
 let at=0,down=null
 const buttons=photos.map((photo,i)=>{
- const btn=document.createElement('button'),img=photo.querySelector('img').cloneNode()
+ const btn=document.createElement('button'),img=new Image()
  img.alt='';img.fetchPriority='low';btn.className='thumb';btn.setAttribute('aria-label',names[i]);btn.append(img)
  btn.onclick=()=>show(i);$('.thumbs').append(btn);return btn
 })
@@ -149,6 +157,8 @@ function show(i){
  $('#place').textContent=names[at];$('.caption b').textContent=String(at+1).padStart(2,'0')
  $('.track span').style.width=(at+1)*100/photos.length+'%'
 }
+syncOrientation()
+portrait.addEventListener('change',syncOrientation)
 show(0)
 $('#back').onclick=()=>show(at-1);$('#next').onclick=()=>show(at+1)
 function quiet(on){
