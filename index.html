@@ -136,6 +136,20 @@ dialog::backdrop{-webkit-backdrop-filter:blur(10px)}
 #notice #proceed{background:#fff;color:#18223a;flex:1 0 auto}
 #notice button:hover{box-shadow:0 0 0 2px #ffda83}
 @media(max-aspect-ratio:1/1){.size{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 56px)}.actions{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 102px)}}
+
+.actions .play137{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 20px;border-radius:32px;text-decoration:none;color:#182236;background:white;font:600 15px system-ui;letter-spacing:.06em;white-space:nowrap;pointer-events:auto}
+.actions button.watch{background:#09132785;color:white;border:1px solid #ffffffbc;backdrop-filter:blur(9px)}
+.actions .play137:focus-visible{outline:3px solid #ffd08b;outline-offset:4px}
+.actions .play137:hover{background:#ffebc4}
+@media(max-width:1150px),(max-height:600px){
+ .actions{gap:7px}
+ .actions button,.actions a.play137{padding:0 12px;gap:5px;min-height:46px;height:46px;font-size:14px}
+}
+@media(max-width:530px),(max-height:540px) and (orientation:landscape){
+ .actions button svg{display:none}
+ .actions button,.actions a.play137{padding:0 10px;font-size:14px;letter-spacing:0}
+}
+@media(max-width:340px){.actions button,.actions a.play137{padding:0 7px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -154,6 +168,7 @@ dialog::backdrop{-webkit-backdrop-filter:blur(10px)}
 <div class="cover">
 <h1><img src="wind.svg" alt="風行"><span>城堡遠行</span></h1>
 <div class="actions">
+<a class="play137" href="./play/">網頁試玩</a>
 <button class="watch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.4Q6 2 8 3.2L21 11Q22.7 12 21 13L8 20.8Q6 22 6 19.6Z"/></svg>看宣傳片</button>
 <button class="get" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v5h18v-5"/></svg>下載遊戲</button></div>
 <div class="size"><button id="versions" aria-haspopup="dialog">正式上架　·　Build 136　版本更新 <span aria-hidden="true">›</span></button></div>

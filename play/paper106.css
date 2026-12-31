@@ -1,0 +1,160 @@
+/* Fixed word art. Keep the original text nodes for assistive tech. */
+:is(#map,#help.paper104) .ink106{
+ font-size:0!important;line-height:0!important;letter-spacing:0!important;
+ text-shadow:none!important;-webkit-text-stroke:0!important;color:transparent!important
+}
+:is(#map,#help.paper104) .ink106::after{
+ content:"";display:inline-block;vertical-align:middle;pointer-events:none;
+ width:var(--width106);height:var(--height106);background:#191815;
+ mask-image:linear-gradient(white,white),var(--sheet106);
+ mask-size:100% 100%,var(--size106);mask-repeat:no-repeat;mask-position:center,var(--offset106);
+ mask-mode:alpha,luminance;mask-composite:exclude;
+}
+:is(#map,#help.paper104) .ink106 kbd{display:none}
+:is(#map,#help.paper104) .book{
+ background:#ead5ae url(diary106.png) center / 100% 100% no-repeat;border:0;
+ border-radius:2%;box-shadow:0 14px 44px #08040096;--ink:#201e19;--pale:#36342c;--light:#29261f;
+ padding:clamp(21px,3.15vw,51px) clamp(24px,3.9vw,62px);
+}
+:is(#map,#help.paper104) .book::before,:is(#map,#help.paper104) .book::after{display:none}
+:is(#map,#help.paper104) .book .ribbons104 button:is([aria-current=page],:hover,:focus-visible),
+:is(#map,#help.paper104) .book button.ink106:not(:disabled):is(:hover,:focus-visible),
+#map .book .folio button.ink,#map .book .folio [aria-pressed=true],#help.paper104 .book #albumTabs button[aria-pressed=true],#help.paper104 .book #roll104 button[aria-pressed=true]{
+ background:#e6aa72!important;box-shadow:inset 0 -3px #824b34!important
+}
+:is(#map,#help.paper104) .book button.ink106:focus-visible{box-shadow:inset 0 0 0 3px #241810!important}
+#map .book header #mapWhere{display:none}
+#map .book header #title106{margin-right:auto}
+#diaryLanguages{border:1px solid var(--rule);border-radius:9px;min-inline-size:0;padding:8px 10px 12px;margin:6px 0 12px}
+#diaryLanguages legend{padding:0 9px;font-weight:700;color:var(--bronze);letter-spacing:.09em}
+#language106{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#language106 button{min-height:44px;padding:5px 1px;font-size:clamp(14px,2vw,16px);letter-spacing:0}
+#language106 button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #435e52,inset 0 0 0 3px #fff4cf;text-decoration:underline;text-underline-offset:.24em}
+#language106 button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#map .book #worldMap button span.ink106{padding:2px 3px;background:#ffefc695;filter:none}
+#map #worldMap button:is(.active,:hover,:focus-visible) span.ink106{background:#f7be84;box-shadow:0 2px #6a402a;clip-path:none}
+#map .book #worldMap button span.ink106:after{display:block}
+#map .book #worldMap button:not(.caption):is(:hover,:focus-visible) span{visibility:visible}
+#map .book #chartSpread .place106{position:relative;padding:4px 10px 10px 4%;min-height:44px;transform:rotate(-3deg);align-self:stretch;background:linear-gradient(-2deg,transparent 15%,#b08b5457 16% 29%,transparent 31%) left/60% 100% no-repeat}
+#map .book #chartSpread .place106::after{content:"";position:absolute;right:8%;top:24%;width:13px;height:13px;transform:rotate(51deg);border:solid #2d241e;border-width:0 3px 2px 0;pointer-events:none}
+#map .book #chartSpread #destination{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform:none;font-size:18px}
+#map .place106:focus-within{outline:2px dashed #594132}
+#map .book #chartSpread .folio #chapter{margin-left:3%;padding:4px 8px;transform:rotate(-6deg)}
+#map #mileage,#help.paper104 #folio105,#help.paper104 #rollCount106:not([hidden])+#photoStatus{
+ position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap
+}
+#pencilDistance,#num106,#rollCount106{display:flex;align-items:center;gap:2px;min-height:22px}
+#pencilDistance{align-self:flex-start;margin:1px 7% 4px;transform:rotate(-4deg)}
+#pencilDistance::before{content:"";width:16px;height:24px;background:#25221c;clip-path:polygon(48% 0,98% 45%,61% 37%,59% 100%,39% 100%,38% 35%,2% 46%);transform:rotate(var(--heading));margin-right:9px}
+#pencilDistance::after{content:"";margin-left:3px;width:20px;height:16px;background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCAxNiI+PHBhdGggZD0iTTcgMWwtMSAxM20xMC0xMS05IDYgOSA2bTYtMTAgMSAxMHEwLTE3IDctOHY3cTAtMTUgNy04bDEgOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjMxZjE5IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS13aWR0aD0iMi4yIi8+PC9zdmc+Cg==") no-repeat right center/40px 16px}
+#pencilDistance[data-unit=km]::after{width:40px}
+#rollCount106{margin:3px 10px 7px;transform:rotate(-2deg)}
+#help.paper104 #photoPanel:has(#lightbox:not([hidden])) #rollCount106{display:none}
+.slash106{margin:0 7px;width:2px;height:17px;background:#322f29;transform:rotate(24deg)}
+.dot106{width:3px;height:3px;background:#322f29;align-self:flex-end;margin-bottom:3px}
+#map #chartSpread .folio #clue:before{content:none}
+#map #chartSpread .folio #clue{background:#fff2b666;align-self:flex-end;transform:rotate(2deg);margin-right:8%;min-height:36px}
+#map #notes106{width:100%;padding:0 10px}
+#map #how106{cursor:pointer;display:flex;align-items:center;gap:10px;list-style:none;min-height:40px;transform:rotate(-2deg)}
+#map #how106:before{content:"";width:10px;height:10px;transform:rotate(-44deg);border:solid #332c22;border-width:0 2px 3px 0}
+#map #how106::-webkit-details-marker{display:none}
+#map #notes106[open] #how106:before{transform:rotate(39deg)}
+#map #notes106[open]{background:#f8e6bfd9;z-index:1;padding-bottom:9px}
+#map #notes106[open]+.fire105{display:none}
+#map #chartSpread .folio #notes106 #note,#map #chartSpread .folio #notes106 #mapHelp{font:600 16px/1.6 var(--song);transform:none;color:#241e17}
+#map .book #chartSpread .folio .fire105{height:65px;width:60%;transform:rotate(-6deg);align-self:flex-start;mix-blend-mode:normal;display:flex;align-items:center;justify-content:flex-end}
+#map .book #chartSpread .folio #hot106{position:static;transform:rotate(-5deg);display:flex;width:auto;align-items:center;gap:9px}
+#map .book #chartSpread .folio #hot106:after{position:static;transform:none;flex:none}
+#map .fire105:after{content:"";width:60px;height:38px;display:block;transform:rotate(16deg);background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTIgNTMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzgwNTczOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjIiPgo8cGF0aCBkPSJNMyAzMEM1NCA2OSA4MCAyMCA1NyAyM1M2MyA3MSAxMDUgMTBNOTEgMTlsMTYtMTQtMSAyM004IDMybDEzIDdNMTA0IDlsLTYgNiIvPgo8L3N2Zz4K") center /contain no-repeat;filter:grayscale(1)}
+#map .legend span:before{display:inline-block;font:14px system-ui;color:#29271f;margin-right:4px}
+#map .legend span:nth-child(1):before{content:'▲'}
+#map .legend span:nth-child(2):before{content:'⌂'}
+#map .legend span:nth-child(3):before{content:'◆'}
+#map .legend span:nth-child(4):before{content:'○'}
+#map .legend span:nth-child(5):before{content:'┄'}
+#help.paper104 #sheets105{width:75%;margin-left:0}
+#help.paper104 .book #prints button span.ink106{margin-top:5px;overflow:visible}
+#help.paper104 .pages{margin-top:10px}
+#help.paper104 .book #paperTabs104{top:5.7%;right:17%}
+#help.paper104 .book #photoPanel:has(#prints:not([hidden])):before{filter:grayscale(1);height:59px}
+#help.paper104 .book #photoPanel:not(:has(#prints button)) #prints{background:none}
+#help.paper104 #albumTabs button.ink106{min-width:82px}
+#help.paper104 .book #collectionList :is(small,strong,summary),#help.paper104 .book #photoStatus{color:#29261f}
+@media(min-width:851px) and (min-height:591px){
+ #map .book:has(#chartSpread:not([hidden])),#help.paper104 .book,#map .book{width:min(96vw,1520px,147dvh);height:min(92dvh,950px,60vw)}
+ #map:not(.plain) .book:has(#chartSpread:not([hidden])) #chartSpread{grid-template-columns:minmax(0,52fr) minmax(0,42fr);column-gap:6%;margin-top:8px}
+ #map:not(.plain) .book #chartSpread .leaf{width:97%;margin-left:3%;transform:translateY(3%)}
+ #map #chartSpread .folio{padding-bottom:0;gap:7px}
+ #map .book #chartSpread .folio #etching{max-width:67%;margin-bottom:5px;padding:6px}
+ #map .book #chartSpread .folio #etching svg{max-height:min(8dvh,90px)}
+ #map #chartSpread .folio:has(#notes106[open]) #etching{display:none!important}
+ #map .leaf .legend{margin-left:7%}
+ #map .book header #layers{margin-left:auto}
+ #map .book header #layers,#map .book header #trail{padding-inline:9px}
+ #map .book header .ribbons104{margin:0 0 0 8px}
+ #map .book #chartSpread .folio:has(#stopRoute:not([hidden]),#returnHome:not([hidden])) #clue{display:block}
+ #help.paper104 .book #prints{gap:16px 4%;padding:14px 12px 10px}
+ #help.paper104 .book #prints img{aspect-ratio:1.74}
+}
+@media(max-width:1000px),(max-height:660px){
+ #map .book #chartSpread .folio #etching{display:none}
+ #map .book header #layers,#map .book header #trail,#map .book header #back,#map .book header .ribbons104 button{padding-inline:6px;min-width:40px}
+ #map .book header{gap:4px}
+ #map .book header h2{max-width:130px}
+ #map .book #chartSpread .folio .fire105{display:none}
+}
+@media(max-width:850px),(max-height:590px){
+ :is(#map,#help.paper104) .book{padding:19px 4%;background-size:100% 100%}
+ #map #chartSpread .folio{background:#f8e6c5e0}
+ #map .book header{flex-wrap:wrap}
+ #map .book header .ribbons104{order:9}
+ #map .book header #back{margin-left:auto}
+ #map .place106{order:-2}
+ #map .legend span:before{font-size:11px;margin-right:2px}
+ #help.paper104 .book #prints button.ink106{max-width:100%}
+ #help.paper104 #sheets105{width:100%}
+}
+#map #title106{margin-left:2%}
+#help.paper104 #collectionList.discover96 summary .pencilled106{font-size:0;margin-right:18%}
+#help.paper104 #collectionList.discover96 summary{justify-content:flex-start}
+#help.paper104 #collectionList.discover96 .stamps96 article{background:#f5e1baed}
+#help.paper104 #albumTabs button.ink106,#help.paper104 #prints button:disabled>span.ink106{display:flex;align-items:center;justify-content:center;gap:7px}
+#help.paper104 .tally106,#map #goal106:not([hidden]){display:inline-flex;order:2;align-items:center;gap:1px;vertical-align:middle;transform:rotate(-3deg)}
+#help.paper104 .tally106{zoom:.86}
+#map #goal106{margin-left:6%}
+#help.paper104 #prints button:disabled>span.ink106 .tally106{margin:0}
+
+/* Keep the paper static while the arrow and the ink course move. */
+#map .leaf{filter:none;box-shadow:1px 4px 7px #492d2140}
+#map #worldMap #me{will-change:transform}
+#map #leg{transform:translateZ(0)}
+#map #leg line{filter:none}
+/* Keep the page layer after the page-turn ends, while the atlas is open. */
+#map:not([hidden]) #chartSpread:not([hidden]){will-change:transform}
+
+/* Keep the current prerequisite visible even when the directions are folded. */
+#map .book #chartSpread .folio > #mapHelp{
+ display:block;padding:5px 4%;font:600 clamp(14px,1.4vw,17px)/1.55 var(--song);
+ color:#34251b;letter-spacing:.025em;text-wrap:pretty
+}
+#map .book .folio #bindings:has(#autoGo[hidden]){grid-template-columns:1fr}
+#map .book .folio #bindings:has(#autoGo[hidden]) #go{justify-self:center;width:58%}
+
+/* Revised map captions replace only retired name cells. No changes to the paper or pin anchors. */
+:is(#map,#help.paper104) .ink106[data-pencil]::after{
+ mask-image:var(--sheet106);mask-size:contain;mask-position:center;mask-repeat:no-repeat;mask-mode:alpha;mask-composite:add
+}
+#source136{display:block;line-height:1.35;font-size:clamp(15px,1.1vw,17px);letter-spacing:.02em;color:#48392e;margin:7px 12% 0 0;overflow-wrap:anywhere}
+#source136[hidden]{display:none}
+#map .book #chartSpread .place106:has(#source136:not([hidden])){background:none}
+#arrival small{display:block;letter-spacing:.03em;font:500 .76em/1.5 var(--song)}
+#title #filmTitle{font-size:clamp(24px,min(8.8vw,8vh),88px)}
+#title #filmTitle:lang(en){font-size:clamp(23px,min(8vw,8vh),88px);letter-spacing:.025em}
+#title .subtitle{font-size:clamp(14px,1.7vw,28px);text-indent:.26em;letter-spacing:.26em}
+#credits136{font-size:15px;line-height:1.6;text-align:left;margin:12px 0}
+#credits136 summary{cursor:pointer;padding:10px 0;font-weight:650}
+#credits136 summary:focus-visible{outline:2px solid currentColor}
+#credits136 p{margin:8px 0}
+#sources136{margin:0;padding:0;list-style:none;user-select:text;-webkit-user-select:text}
+#sources136 li{padding:10px 0;border-top:1px solid currentColor;overflow-wrap:anywhere}
+#sources136 span,#sources136 code{display:block;font-size:14px;line-height:1.5}

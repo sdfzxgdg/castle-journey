@@ -1,0 +1,39 @@
+#releasePanel{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:12px;border-top:1px solid var(--rule);padding-top:10px;font-size:14px;line-height:1.55}
+#releasePanel div{flex:1 1 180px}
+#releasePanel span{display:block}
+#releasePanel a,#releaseNotice a,#releaseNotice button{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;font:600 15px/1.4 system-ui;text-decoration:none;cursor:pointer}
+#releaseNotice{position:fixed;right:3vw;bottom:5vh;width:min(350px,94vw);padding:18px 20px;background:#102e30ed;color:#fffbed;border:1px solid #ffffff36;border-radius:18px;font:15px/1.6 system-ui;box-shadow:0 4px 20px #0004;pointer-events:auto;text-align:left;backdrop-filter:blur(14px)}
+#releaseNotice strong{font-size:18px}
+#releaseNotice p{margin:5px 0 12px}
+#releasePanel a,#releaseNotice a{color:#173932;background:#fff5df}
+#releaseNotice button{color:#fff5df;margin-left:6px}
+#releaseNotice button:hover{background:#fff2}
+#releaseNotice a:focus-visible,#releasePanel a:focus-visible{outline:3px solid #e7b75c;outline-offset:2px}
+#releasePanel[hidden],#releasePanel a[hidden],#title:has(#mainMenu[hidden]) #releaseNotice{display:none}
+@media(max-width:740px),(max-height:460px){
+ #releaseNotice{position:relative;right:auto;bottom:auto;align-self:start;justify-self:center;margin:8px auto;padding:12px 14px;width:min(370px,90vw)}
+ #title:has(#releaseNotice){align-content:start;grid-template-rows:auto auto}
+}
+#releaseNotice .install,#applyUpdate:not([hidden]){color:#173932;background:#fff5df;border-radius:10px;min-height:44px;margin-left:0}
+#releaseNotice .install:hover,#applyUpdate:hover{background:#ffdda0}
+#releasePanel button[hidden]{display:none}
+#releaseNotice button:focus-visible,#releasePanel button:focus-visible{outline:3px solid #e7b75c;outline-offset:2px}
+#restore95,#installing95{color:#fffbed;background:#112f31f5;border:1px solid #ffffff3d;max-width:min(88vw,400px);border-radius:16px;font:600 16px/1.65 system-ui;padding:20px 24px;margin:auto;box-shadow:0 6px 30px #08182840}
+#restore95{position:fixed;bottom:4vh;right:3vw;pointer-events:none}
+#installing95::backdrop{background:#081b216b;backdrop-filter:blur(6px)}
+#news135{display:block;margin:10px auto 0;padding:5px 12px;min-height:44px;border:0;background:transparent;color:#fff;font:600 14px/1.6 system-ui;letter-spacing:.06em;text-shadow:0 1px 4px #000,0 1px 8px #081026;cursor:pointer}
+#title:has(#mainMenu[hidden]) #news135{display:none}
+#news135:hover{text-decoration:underline;text-underline-offset:5px}
+#journal135{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(490px,92vw);max-height:88vh;overflow:auto;border:1px solid #ffffff40;border-radius:18px;padding:20px 26px;background:#101b31e8;color:#f5f7ff;font:15px/1.65 system-ui;text-align:left;box-shadow:0 15px 60px #0005}
+#journal135::backdrop{background:#0c162952;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+#journal135 header{display:flex;align-items:center;justify-content:space-between}
+#journal135 h2,#journal135 p{margin:0}
+#journal135 h2{font:600 24px/1.4 serif;letter-spacing:.09em}
+#journal135 h3{font:600 16px/1.5 system-ui;margin:15px 0 4px;color:#ffe4ad}
+#journal135 button{min-width:44px;min-height:44px;color:inherit;cursor:pointer;border:1px solid #fff5;border-radius:10px;background:#ffffff0d;padding:7px 12px;font:600 15px/1.4 system-ui}
+#journal135 header button{font-size:24px;padding:0;border:none;background:none}
+#journal135 button:hover{background:#ffffff21}
+#journal135 #applyUpdate{background:#ffe4ad;color:#162139}
+#journal135 footer,#journal135 #releasePanel{border-top:1px solid #ffffff30;padding-top:14px;margin-top:12px}
+#journal135 footer,#journal135 #releaseState{font-size:14px;color:#cad6ed}
+#news135:focus-visible,#journal135 button:focus-visible{outline:2px solid #ffda91;outline-offset:2px}

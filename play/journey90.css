@@ -1,0 +1,141 @@
+#veil90{position:fixed;inset:0;z-index:1;pointer-events:none}
+body.hands97[data-state=play]:not(.shooting77) #toast{bottom:auto;top:calc(var(--top) + min(19vh,146px));max-width:min(54vw,580px);text-wrap:balance}
+body.hands97[data-state=play]:not(.shooting77) #hud #cue{visibility:hidden}
+@media(max-width:700px){
+ body.hands97[data-state=play]:not(.shooting77) #toast{top:max(calc(var(--top) + 92px),23vh);max-width:76vw;font-size:14px}
+}
+body:has(#nearbyChoices[open]) #toast{visibility:hidden}
+#learn90{margin-top:14px;width:100%;text-align:left;min-height:44px;padding:9px 15px;color:#744519;border:1px solid #b89358;background:#fff2cf}
+#myCrew{margin-top:8px;min-height:48px}
+#course90{margin-bottom:16px;border-radius:12px;background:#ede3ca;padding:12px 16px}
+#course90 select{width:100%;font-size:18px;color:#154235;background:#fff8e8;border:1px solid #947944;border-radius:6px;min-height:44px;padding:6px}
+#course90 p{font-size:16px;margin:10px 0;line-height:1.55}
+#course90 div{display:flex;flex-wrap:wrap;gap:6px}
+#course90 button{min-height:44px;padding:6px 12px;font-size:15px}
+#course90 #follow90{background:#235046;color:#fff8e7}
+#course90 :focus-visible,#learn90:focus-visible,#myCrew:focus-visible{outline:3px solid #287e75;outline-offset:1px}
+@media(max-width:720px),(max-height:520px){
+ #course90 button{padding:5px 8px}
+}
+/* Keep guidance in the lower sight line. The normal action or transient
+   notice owns the bottom row. No translucent panel over the character. */
+#hud:has(#trail90[data-opening]:not([hidden])) #cue,
+body[data-state=play] #hud:has(~ #toast:not(:empty)) #cue{visibility:hidden}
+#hud #trail90{
+ left:50%;transform:translateX(-50%);bottom:calc(var(--base) + 56px);
+ max-width:min(64vw,800px);min-height:48px;width:max-content;
+ padding:3px 6px;line-height:1.4;white-space:normal;text-align:center;
+ border:0;border-radius:0;box-shadow:none;background:none;
+ color:#fffdf6;text-shadow:0 1px 2px #101611,0 1px 5px #101611,0 2px 9px #0d1613;
+ font-size:clamp(16px,1.18vw,21px);font-weight:620;text-wrap:balance;
+}
+#hud #trail90:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:.68em;row-gap:.34em}
+#hud #trail90:is(:hover,:focus-visible){background:none}
+#hud #trail90:focus-visible{outline:2px solid #ffecac;outline-offset:3px}
+#trail90 strong{font:bold 1.13em/1.38 var(--song);letter-spacing:.055em}
+#trail90 span{width:100%;font-size:.93em}
+#trail90 small,#trail90 b{display:none}
+#trail90[data-letter] small,#trail90[data-key101=M] small{display:inline;font-size:.85em;color:#ffe29d}
+#trail90[data-key101]:not([data-key101=""]):not([data-letter]) b{
+ display:inline-flex;order:-1;align-items:center;justify-content:center;
+ gap:.45em;white-space:nowrap;letter-spacing:.05em;
+}
+#trail90 b i{font:600 .92em/1.28 system-ui;color:#fff2c9}
+/* A raised key and its shadow move together. The text lane stays still. */
+#hud #trail90 kbd{
+ --push:translateY(.19em) scale(.97);
+ --rest:inset 0 1px #fff,0 .18em #b58147,0 .26em .26em #11090485;
+ --pressed:inset 0 1px #fff9,0 .06em #a87034,0 .14em .22em #11090475;
+ display:inline-grid;place-items:center;box-sizing:border-box;position:relative;
+ min-width:1.95em;min-height:1.88em;margin:0 0 .16em;
+ border-radius:.46em;border:1px solid #ffefd5;
+ background:linear-gradient(#fffbedcc,#ffecb24d) #ffefca;
+ color:#443124;padding:.13em .45em;font:760 1.08em/1.16 system-ui;
+ letter-spacing:0;text-shadow:0 1px #fffa;box-shadow:var(--rest);
+ animation:tap125 2.75s ease-in-out infinite;
+}
+#hud #trail90 kbd[data-motion=hold]{animation-name:hold125}
+#hud #trail90 kbd[data-motion=second]{animation-name:second125}
+#hud #trail90 b[data-demo=pair] kbd[data-motion=hold]:last-child{animation-name:join125}
+#hud #trail90 kbd[data-motion=touch]{animation:none;border-radius:1.5em;padding:.22em .72em;font-size:.98em}
+#hud #trail90 kbd[data-down]{
+ animation:none;transform:var(--push);box-shadow:var(--pressed),0 0 .55em #ffc55388;
+ background:#ffce70;color:#362000;
+}
+@keyframes tap125{
+ 0%,8%,26%,100%{transform:none;box-shadow:var(--rest)}
+ 13%,20%{transform:var(--push);box-shadow:var(--pressed);background-color:#ffc75b}
+}
+@keyframes hold125{
+ 0%,8%,70%,100%{transform:none;box-shadow:var(--rest)}
+ 15%,62%{transform:var(--push);box-shadow:var(--pressed);background-color:#ffc75b}
+}
+@keyframes second125{
+ 0%,32%,52%,100%{transform:none;box-shadow:var(--rest)}
+ 38%,46%{transform:var(--push);box-shadow:var(--pressed);background-color:#ffc75b}
+}
+@keyframes join125{
+ 0%,32%,70%,100%{transform:none;box-shadow:var(--rest)}
+ 38%,62%{transform:var(--push);box-shadow:var(--pressed);background-color:#ffc75b}
+}
+@media(prefers-reduced-motion:reduce){
+ #hud #trail90 b kbd,#hud #trail90 b kbd[data-down]{animation:none;transform:none}
+}
+#hud:has(#trail90:not([hidden])) #cue,body[data-state=play] #hud:not([hidden]):has(#trail90:not([hidden]))~#toast{
+ width:max-content;max-width:min(62vw,780px);bottom:calc(var(--base) + 4px);top:auto;
+ line-height:1.34;padding:0;white-space:normal;text-align:center;text-wrap:balance;
+ background:none;border:none;box-shadow:none;text-shadow:0 1px 2px #091412,0 1px 5px #091412,0 2px 8px #091412;
+}
+@media(max-width:850px),(max-height:540px){
+ #hud #trail90{font-size:14px;max-width:60vw;bottom:calc(var(--base) + 46px)}
+ #hud:has(#trail90:not([hidden])) #cue,body[data-state=play] #hud:not([hidden]):has(#trail90:not([hidden]))~#toast{font-size:13px;max-width:58vw}
+}
+@media(orientation:landscape) and (max-height:580px){
+ .touch #hud #trail90{max-width:46vw;bottom:calc(var(--base) + 58px)}
+ .touch #hud:has(#trail90:not([hidden])) #cue,body.touch[data-state=play] #hud:not([hidden]):has(#trail90:not([hidden]))~#toast{max-width:45vw}
+}
+@media(orientation:portrait) and (max-width:760px){
+ #hud #trail90{bottom:calc(var(--base) + 230px);max-width:88vw}
+ #hud:has(#trail90:not([hidden])) #cue,body[data-state=play] #hud:not([hidden]):has(#trail90:not([hidden]))~#toast{bottom:calc(var(--base) + 161px);max-width:85vw}
+}
+#eyelids103{position:fixed;inset:0;pointer-events:none;z-index:140;overflow:hidden}
+#eyelids103:before,#eyelids103:after{content:"";position:absolute;left:-10%;width:120%;height:67%;background:#070607;transform:scaleY(var(--lid))}
+#eyelids103:before{top:0;transform-origin:top;border-radius:0 0 50% 50% / 0 0 15% 15%}
+#eyelids103:after{bottom:0;transform-origin:bottom;border-radius:50% 50% 0 0 / 15% 15% 0 0}
+body.asleep103 #hud,body.asleep103 #toast{visibility:hidden}
+
+/* One central action. Full wording remains in the keyboard-focusable
+   lesson, and the atlas still carries the complete travel instructions. */
+#hud:has(#trail90:not([hidden],[data-yield])) #cue,
+#hud #trail90[data-yield]:not(:focus-visible){visibility:hidden}
+#hud #trail90:not(:focus-visible) :is(small,span){display:none}
+body:not(.touch) #hud #trail90{bottom:calc(var(--base) + clamp(56px,12vh,148px));align-items:center}
+body:not(.touch) #hud #cue:not(:empty){bottom:calc(var(--base) + clamp(45px,10vh,110px));background:none;box-shadow:none;border:none;text-shadow:0 1px 3px #06120e,0 2px 7px #06120e}
+@media(max-height:540px){
+ body:not(.touch) #hud #trail90{bottom:calc(var(--base) + 40px)}
+}
+
+#earned109 {
+ position:fixed;z-index:44;right:max(2.4vw,env(safe-area-inset-right));top:max(12vh,56px);
+ max-width:min(39vw,21rem);padding:.68rem 1.1rem .73rem 3.15rem;
+ pointer-events:none;color:#fffbe7;background:linear-gradient(108deg,#182e2df5,#192729d9);
+ border-radius:.22rem .8rem .22rem .8rem;box-shadow:0 3px 16px #14191145;
+ text-shadow:0 1px 3px #122a25;line-height:1.4;text-align:left;
+}
+#earned109::before {content:'✧';position:absolute;left:.75rem;top:50%;width:1.65rem;height:1.65rem;
+ transform:translateY(-50%) rotate(-10deg);text-align:center;line-height:1.6rem;
+ font-size:1.24rem;border:1px solid #e9c686;border-radius:50%;color:#ffe097}
+#earned109 small {display:block;color:#f9d38b;letter-spacing:.11em;font-size:.78rem}
+#earned109 strong {display:block;font-size:clamp(14px,1.1vw,18px);letter-spacing:.04em}
+@media (max-width:640px){#earned109{top:20vh;max-width:52vw;padding-right:.6rem}}
+
+#speech109 {
+ position:fixed;z-index:38;pointer-events:none;width:max-content;box-sizing:border-box;
+ max-width:min(22rem,85vw);padding:.52rem .9rem;
+ background:rgba(255,252,239,.65);color:#15251f;border:0;border-radius:11px;
+ backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+ font:550 clamp(15px,1.1vw,19px)/1.56 "PingFang TC","Microsoft JhengHei",sans-serif;
+ text-shadow:0 0 4px #fff9;
+}
+#speech109 strong,#speech109 small:not(:empty){display:block;color:#234334;font-size:.88em;letter-spacing:.05em}
+@media(prefers-reduced-transparency:reduce){#speech109{background:#fffcef}}

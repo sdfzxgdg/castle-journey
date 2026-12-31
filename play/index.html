@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' blob: data:; font-src 'self' data:; worker-src 'none'">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>風行・城堡遠行 · 網頁試玩 137</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="finder77.css"><link rel="stylesheet" href="journey90.css"><link rel="stylesheet" href="mist90.css"><link rel="stylesheet" href="updates.css"><link rel="stylesheet" href="discovery96.css"><link rel="stylesheet" href="after100/stories.css"><link rel="stylesheet" href="travel104.css"><link rel="stylesheet" href="leaves105.css"><link rel="stylesheet" href="paper106.css"><link rel="stylesheet" href="postmark113.css"><link rel="stylesheet" href="party118.css"><link rel="stylesheet" href="lead119.css"><link rel="stylesheet" href="prologue125.css"><link rel="icon" href="assets/travel/0.png">
+<link rel="stylesheet" href="trial137.css">
+<link rel="preload" href="assets/bay/bay.bin.pack" as="fetch" crossorigin>
+<link rel="preload" href="assets/bay/sato.bin.pack" as="fetch" crossorigin>
+<link rel="preload" href="land.bin.pack" as="fetch" crossorigin>
+</head>
+<body>
+<div id="opening132" class="tale113" role="dialog" aria-modal="true" aria-labelledby="warning132">
+<section class="notice117">
+<div id="words118" tabindex="-1">
+<section lang="zh-Hant"><h1 id="warning132">警語</h1>
+<p>我以影迷的心情，從喜愛的動畫世界汲取靈感，設計了原創旅人，想和大家一起出發。</p>
+<p>這是非官方、非營利的粉絲創作，未獲官方授權。禁止商業使用。</p>
+<p>原作相關權利歸各權利人所有。遊戲的製作與發布由我負責。</p></section>
+<section lang="ja"><h2>ご注意</h2>
+<p>大好きなアニメの世界に着想を得て、オリジナルの旅人を描きました。一人のファンとして、皆さんと一緒に旅をしたくて作ったゲームです。</p>
+<p>公式の許諾を受けていない、非営利のファン作品です。商用利用を禁止します。</p>
+<p>原作に関する権利は各権利者に帰属します。ゲームの制作と公開の責任は私にあります。</p></section>
+<section lang="en"><h2>Notice</h2>
+<p>As a fan, I drew inspiration from the animated worlds I love and created original travelers so we could explore together.</p>
+<p>This is an unofficial, non-commercial fan project without official authorization. Commercial use is prohibited.</p>
+<p>All rights to the original works belong to their respective owners. I take responsibility for making and distributing this game.</p></section>
+</div>
+<div class="action113"><span role="status" id="loading" hidden>正在準備旅程…</span><button type="button" id="enter113">OK</button></div>
+</section></div>
+<script src="gate0.js"></script>
+<dialog id="film113"  class="tale113" aria-label="旅途回顧">
+<img id="light118" alt="" hidden>
+<div id="note113" aria-live="polite"></div>
+<div id="still113" hidden></div>
+<div class="action113"><span id="count113"></span><button id="pause113">暫停</button><button id="leave113">跳過回顧　Esc</button></div>
+</dialog>
+<div id="left113" hidden role="status"></div>
+<div id="veil90" aria-hidden="true" hidden></div>
+<div id="hud" hidden>
+<button id="trail90" hidden aria-label="展開旅行課程"><small></small><strong></strong><span></span></button>
+<section id="instrument"><b id="location"></b><div id="weather"></div><div id="metrics"></div></section>
+<canvas id="rose" width="464" height="76" aria-label="目前視線方向"></canvas>
+<canvas id="radar" width="312" height="312" aria-label="局部地圖，北方在上"></canvas>
+<canvas id="direction" width="192" height="196" aria-hidden="true"></canvas>
+<div role="status" id="arrival" hidden></div><div id="bearing"></div><div id="cross">◇</div>
+<div id="hint" hidden></div><div id="cue" role="status"></div>
+<button type="button" id="routeState" hidden>Q　解除鎖定</button>
+<section id="leads119" hidden aria-label="換人"><div id="faces119" role="group" aria-label="選擇帶路旅人"></div><div id="swapNote119" hidden>換人會收起目前的約定</div></section>
+<div id="navstrip"><button id="swap119" aria-controls="leads119" aria-expanded="false" aria-keyshortcuts="O" hidden><kbd>O</kbd>換人</button><button id="talent77"><kbd>P</kbd><span>相機</span></button><button id="chart"><kbd>M</kbd>手帳</button><button id="guide"><kbd>Esc</kbd>選單</button></div>
+<button id="returnGuide" hidden><kbd>Esc</kbd><span>取消旅行</span></button>
+<div id="handset" hidden><div id="pad" role="group" aria-label="推動移動，推至邊緣加速"><i></i></div>
+<div id="acts" aria-label="動作"></div></div>
+</div>
+<div id="finder77" hidden role="group" aria-label="底片相機取景">
+  <div id="filmFrame77" aria-hidden="true"><i></i><b></b><em></em></div>
+  <span id="stamp104" role="status"></span><div class="optics77">
+   <span id="meter77">山行 35</span>
+   <button id="glass77" aria-label="切換焦段">38 mm</button>
+   <button id="exposure77" aria-label="調整曝光補償">±0 EV</button>
+  </div>
+  <div class="filmButtons77">
+   <button id="self77"><kbd>V</kbd><span>自拍</span></button>
+   <button id="release77"><i aria-hidden="true"></i><kbd>E</kbd>快門</button>
+   <button id="stow77"><kbd>P</kbd>收起</button>
+  </div>
+  <div id="expose77" role="status" aria-live="polite"></div>
+ </div>
+<aside id="earned109" role="status" aria-live="polite" aria-atomic="true" hidden><small></small><strong></strong></aside>
+<div id="toast" role="status"></div>
+<dialog id="nearbyChoices" aria-labelledby="nearbyTitle">
+ <header>
+  <h2 id="nearbyTitle">附近的互動</h2>
+  <p><kbd>←</kbd><kbd>→</kbd>選擇　<kbd>E</kbd>確認</p>
+  <button type="button" id="nearbyCancel" aria-label="取消互動"><kbd>Esc</kbd>取消</button>
+ </header>
+ <div id="voice90" hidden></div><div id="nearbyList"></div>
+</dialog>
+<dialog id="morning125" aria-labelledby="who125" aria-describedby="purpose125">
+<article>
+<header><img src="assets/travel/0.png" alt="">旅行手帳　／　第一頁</header>
+<h1 id="who125">你是綠披風小旅人</h1>
+<div id="purpose125">
+<p>草原上的城堡醒了。<br>搭上它，去找雲端的雲根浮城吧。</p>
+<ol>
+<li><svg aria-hidden="true" viewBox="0 0 28 28"><path d="M6 25V4"/><path fill="#dc5146" d="M6 5Q10 3 15 5T25 5L21 10L25 15Q20 17 15 15T6 15Z"/></svg>在沿途的紅旗打卡，記下每一站。</li>
+<li><svg aria-hidden="true" viewBox="0 0 28 28"><circle cx="10" cy="9" r="4.3"/><path d="M2 23Q2 16 10 16T18 23M17 6Q24 4 24 10Q24 14 19 14M20 17Q26 18 26 23"/></svg>聽聽沿途的故事，邀請十位旅伴同行。</li>
+</ol></div>
+<button type="button" id="begin125">走向第一面紅旗<svg aria-hidden="true" viewBox="0 0 22 22"><path d="M2 11H20M13 4L20 11L13 18"/></svg></button>
+</article></dialog>
+<dialog id="restartTrip" aria-labelledby="restartHeading" aria-describedby="lastTrip restartInfo">
+ <h2 id="restartHeading">從草原重新出發？</h2>
+ <p id="lastTrip"></p>
+ <p id="restartInfo">新旅程到站或打卡時會自動儲存，取代原有進度。拍過的照片會留在相簿裡。</p>
+ <div><button type="button" id="cancelRestart" autofocus>返回主選單</button>
+ <button type="button" id="beginAgain">重新出發</button></div>
+</dialog>
+<main id="title" hidden inert tabindex="-1">
+<div class="cover">
+<div class="front"><svg class="flourish" viewBox="0 0 180 30" aria-hidden="true"><path d="M2 17h67m9 0h13l7-6-17-2-3 2 13 2m-7 4 7 9h4l-2-9m0 0 13-5 2 2-9 5-13 2-8-4-6-8h3l5 4m32 4h66"/><circle cx="175" cy="17" r="3"/></svg>
+<h1 lang="zh-Hant" id="filmTitle">風行・城堡遠行</h1><p class="subtitle">Castle Journey</p></div>
+<nav aria-label="主選單" id="mainMenu">
+<button id="resume" hidden>繼續旅行<span id="lastBerth"></span></button>
+<button id="newTravel">開始旅行</button>
+<button id="preferences">設定</button>
+<button id="memories">攝影回憶</button>
+</nav>
+</div>
+<div id="developer" hidden><b>區域驗收　136</b>
+<button id="survey">全境試飛</button><button id="windTrip">白沙井</button>
+<button id="southern">南海巡航</button><button id="bayFlight">海灣進城</button>
+<div id="samples"><button data-stop="3">里山</button><button data-stop="7">深林</button><button data-stop="4">港城</button></div>
+</div>
+</main>
+<section id="map" class="overlay" hidden aria-label="山海旅行手帳">
+<div class="book">
+<header><h2 id="title106">旅行手帳</h2><span id="mapWhere"></span>
+<nav class="ribbons104" aria-label="手帳書籤"><button aria-current="page" id="atlas104">地圖</button><button id="stamps104">成就</button><button id="prints104">照片</button></nav>
+<button id="layers">純地圖</button><button id="trail">見聞</button>
+<button id="back"><kbd>M</kbd>返回</button></header>
+<div id="chartSpread">
+<div class="leaf"><i class="tape105" aria-hidden="true"></i><div id="worldMap" role="group" aria-label="山海地標">
+<canvas id="paper" width="1401" height="976" role="img" aria-label="大陸地貌與等高線，北方在上"></canvas>
+<svg id="leg" viewBox="0 0 1120 780" preserveAspectRatio="none" aria-hidden="true"><line id="bearingLine"/><path id="seaLeg"/></svg>
+<i id="me" aria-label="你的位置">▲</i><i id="home" aria-label="城堡">⌂</i><i id="point" aria-label="自選位置" hidden></i>
+</div><div class="legend"><span>▲ 視線</span><span>⌂ 城堡</span><span>◆ 到訪</span><span>○ 未訪</span><span>┄ 航向</span></div></div>
+<aside class="folio">
+<div id="etching" aria-hidden="true"></div>
+<span class="eyebrow" id="chapter">旅行標記</span><span id="goal106" hidden></span>
+<div class="place106"><span id="place106" aria-hidden="true"></span><select id="destination" aria-label="選擇目的地"></select><small id="source136"></small></div>
+<div id="skyBerths" role="group" aria-label="雲根浮城停靠位置" hidden>
+<button type="button" id="skyExpress" aria-pressed="true">外環升降口</button>
+<button type="button" id="skyAscent" aria-pressed="false">南泊台長坡</button>
+</div>
+<div id="mileage"></div><div id="pencilDistance" aria-hidden="true"></div>
+<button id="clue">標出隧道口</button>
+<div id="bindings"><button id="autoGo" class="ink">自動前往</button><button id="go">只標記</button></div>
+<button id="stopRoute" hidden>取消自動旅行</button><button id="returnHome" hidden>指向城堡</button>
+<div id="routeOptions" hidden><div id="branches"></div><button id="flyHere">從附近試飛</button></div>
+<details id="notes106"><summary id="how106">怎麼去？</summary><p role="status" id="note"></p><div class="footnote" id="mapHelp">點地標或地面自動前往，途中可切換飛行。按 Esc 取消。</div>
+</details><div class="fire105" aria-hidden="true"><span id="hot106">小心燙！</span></div></aside>
+</div>
+<section id="log" hidden aria-label="旅行見聞"><h3>旅途見聞</h3><div id="entries"></div></section>
+</div>
+</section>
+<section id="help" class="overlay" aria-label="旅行選單" hidden>
+<div class="book notebook">
+<header><h2 id="bookTitle">旅行選單</h2><span id="bookState"></span><button id="back2"><kbd>Esc</kbd>返回</button></header>
+<nav class="ribbons104" id="paperTabs104" hidden aria-label="手帳書籤"><button id="map104">地圖</button><button id="badges104">成就</button><button id="photos104">照片</button></nav>
+<div id="pageTabs" role="group" aria-label="分頁">
+<button id="travelPage">旅途</button><button id="switchPage" aria-controls="switchPanel">換人</button><button id="collectPage">收藏</button><button id="tourPage">操作手冊</button><button id="photoPage">相簿</button><button id="settingsPage">設定</button></div>
+<div class="pages">
+<section id="travelPanel"><div class="scenic">
+<p class="eyebrow" id="travelDay"></p><h3 id="travelPlace"></h3><p id="travelMemo"></p>
+</div>
+<p id="saveMemo" class="footnote"></p>
+<div class="quick"><button id="save" class="ink">手動存檔</button><button id="bookMap">開啟手帳</button>
+<button id="shoot">拍照</button><button id="clean">隱藏介面</button>
+<button id="reset">回安全位置</button><button id="menu">回主選單</button></div>
+<button id="learn90"></button><button id="myCrew"><span id="leadBadge"></span><span id="leadTitle"></span><span id="crewCount"></span></button></section>
+<section id="switchPanel" aria-label="換人帶路" hidden>
+<div class="switchSummary"><h3 id="lead118"></h3><button id="crew118" type="button">旅伴席 ›</button></div>
+<p id="switchHint" role="status"></p>
+<div id="switchRoster"></div>
+</section>
+<section id="settingsPanel" hidden>
+<fieldset id="diaryLanguages"><legend>標題與手帳語言</legend><div id="language106"></div></fieldset>
+<div class="controls"><button id="audio">音效</button><button id="quality">畫質</button><button id="smooth">減少動態</button>
+<button id="minimap">小地圖</button><button id="explain">操作提示</button><button id="hands">觸控按鈕</button></div>
+<fieldset id="mix84"><legend>旅行音量</legend>
+<label for="music84">配樂<input type="range" id="music84" min="0" max="100" step="1"><output id="musicValue" for="music84"></output></label>
+<label for="nature84">環境音<input type="range" id="nature84" min="0" max="100" step="1"><output id="natureValue" for="nature84"></output></label>
+<label for="effects84">動作音效<input type="range" id="effects84" min="0" max="100" step="1"><output id="effectsValue" for="effects84"></output></label>
+</fieldset>
+<div id="releasePanel" hidden><div><strong id="localBuild"></strong><span id="releaseState" role="status"></span></div><button id="retryUpdate">檢查更新</button><button hidden id="applyUpdate" type="button">更新並重啟</button><a hidden id="releaseLink" target="_blank" rel="noopener noreferrer">下載完整安裝包</a></div>
+<details id="credits136"><summary>原作參考與致謝</summary>
+<p>這趟旅程獻給陪伴我們長大的動畫。旅人與路線由本作設計，地名下方標示靈感來源。原作相關權利歸各權利人所有。本作為非官方、非營利的粉絲創作，未獲官方授權，禁止商業使用。</p>
+<p>遊戲配樂為本作原創。下列為各作品的原作署名與官方作品頁，網址可選取複製。</p><ul id="sources136"></ul></details>
+<p id="preferencesStatus" role="status" class="footnote">設定會留在這部裝置。精緻畫質提高解析度並開啟即時陰影。</p>
+</section>
+<section id="tourPanel" hidden>
+<div id="course90" hidden></div>
+<div id="quickTopics" class="bookmarks" role="group" aria-label="操作類別"></div>
+<div class="cmdLabel"><span id="commandHead">按鍵或操作</span><span>作用</span></div>
+<dl id="commandList"></dl><p id="tipOfDay" class="footnote"></p></section>
+<section id="collectPanel" hidden>
+<div id="albumTabs" class="bookmarks" role="group" aria-label="旅途收藏"></div>
+<p id="collectionNote" role="status"></p><div id="collectionList"></div>
+</section>
+<section id="photoPanel" hidden>
+<div id="roll104" hidden><button id="all104">相簿</button><button id="species104">生物圖鑑</button><button id="recap104">旅途回顧</button><button id="card104" hidden>製作明信片</button></div>
+<button id="again113" hidden>▷　重看旅途影片</button><div id="contact104" hidden></div><span id="rollCount106" aria-hidden="true" hidden></span><div id="photoStatus" role="status"></div><div id="prints"></div>
+<nav id="sheets105" hidden aria-label="相片分頁"><button id="earlier105">‹ 上一頁</button><span id="num106" aria-hidden="true"></span><span id="folio105" aria-live="polite"></span><button id="later105">下一頁 ›</button></nav>
+<figure id="lightbox" hidden><img id="negative" alt=""><figcaption><button id="roll">返回相簿</button><button id="prev104" aria-label="上一張">‹</button><button id="next104" aria-label="下一張">›</button><span id="caption"></span><button id="develop77">另存照片</button><button id="drop">刪除相片</button></figcaption><p id="photoReply77" role="status" hidden></p></figure>
+</section>
+</div></div></section>
+<figure id="loupe105" hidden aria-hidden="true"><img alt=""><figcaption></figcaption></figure>
+<script src="gate1.js"></script><aside id="rotate137">橫放手機，視野更寬</aside><script src="trial137.js"></script><script type="module" src="web137.js"></script><script type="module" src="paper106.mjs.js"></script></body></html>

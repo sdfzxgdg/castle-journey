@@ -1,0 +1,19 @@
+#switchPanel .switchSummary{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+#lead118{font:650 21px var(--song);margin:0}
+#switchHint{font-size:15px;line-height:1.55;margin:8px 0 16px;color:var(--pale)}
+#switchRoster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,237px),1fr));gap:10px}
+#help #switchRoster button{display:flex;align-items:center;gap:12px;text-align:left;line-height:1.45;padding:12px;position:relative;white-space:normal;letter-spacing:0}
+#help #switchRoster button:disabled{opacity:1;cursor:default;background:transparent;color:var(--pale)}
+#help #switchRoster button[aria-current=true]{background:var(--mark);color:var(--chosen)}
+#switchRoster :is(img,.unknown118){display:grid;place-items:center;border-radius:50%;width:54px;height:54px;flex:none;background:var(--film);border:1px solid var(--edge90)}
+#switchRoster strong,#switchRoster small{display:block}
+#switchRoster strong{font-size:17px}
+#switchRoster span{font-size:15px}
+#switchRoster b{position:absolute;top:10px;right:10px}
+#switchRoster small,#switchRoster b{font-size:13px;font-weight:500}
+@media(max-width:550px){
+ #help #pageTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+ #help #pageTabs button{min-height:40px;padding:4px;letter-spacing:0}
+ #help #switchRoster button{padding:9px}
+ #lead118{font-size:18px}
+}

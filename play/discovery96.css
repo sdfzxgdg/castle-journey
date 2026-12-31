@@ -1,0 +1,29 @@
+/* Only the open collection page uses these rules. Keep the mist layer and
+   contrast tokens of the existing B notebook. */
+#help #collectPanel #albumTabs button{flex:1 1 0;white-space:nowrap;padding-inline:4px;letter-spacing:0}
+#help .discover96{color:var(--light);margin-top:8px}
+.discover96 details{border-top:1px solid var(--edge90)}
+.discover96 summary{display:flex;align-items:center;min-height:48px;gap:12px;padding-inline:6px;cursor:pointer;list-style:none}
+.discover96 summary::-webkit-details-marker{display:none}
+.discover96 summary:after{content:'＋';font-size:17px}
+.discover96 [open]>summary:after{content:'−'}
+.discover96 summary b{margin-right:auto;font:700 18px/1.4 var(--song)}
+.discover96 summary span{font-size:14px;color:var(--tint)}
+.stamps96{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));padding-bottom:12px}
+.stamps96 article{display:flex;gap:10px;align-items:flex-start;background:var(--film);padding:12px;border:1px solid var(--edge90);border-radius:14px;overflow-wrap:anywhere}
+.stamps96 article>div{flex:1;min-width:0}
+.stamps96 article>div>div{display:flex;align-items:center;gap:5px}
+.stamps96 svg{box-sizing:border-box;width:40px;height:40px;flex:none;padding:5px;stroke:var(--pale);fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;border:1px dashed var(--pale);border-radius:50%}
+.stamps96 .earned96{background:#fff8e67d}
+.stamps96 .earned96 svg{border:3px double #953d24;stroke:#953d24;transform:rotate(-8deg)}
+.stamps96 strong{font:700 17px/1.4 var(--song);margin-right:auto}
+.stamps96 small{font-size:13px;line-height:1.5;color:var(--pale)}
+.stamps96 strong+small{flex:none}
+.stamps96 .earned96 strong+small{color:#7c321c}
+.stamps96 p{margin:5px 0 0;line-height:1.55;font-size:15px}
+.stamps96 p+small{display:block;margin-top:7px}
+@media(max-width:410px){
+ #help #collectPanel #albumTabs button{font-size:13px;padding-inline:0}
+ .stamps96 article{padding:9px;gap:7px}
+ .stamps96 svg{width:32px;height:32px;padding:3px}
+}

@@ -1,0 +1,77 @@
+/* A transparent viewfinder leaves the rendered canvas as the gesture target. */
+#finder77[hidden]{display:none}
+body.shooting77 #hud{visibility:hidden}
+body.shooting77 #hud *{visibility:hidden!important}
+body.shooting77 #toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+#finder77{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden;color:#fff8e9;font:570 15px/1.42 system-ui,sans-serif}
+#filmFrame77{position:absolute;box-shadow:0 0 0 150vmax #111f1cd1,inset 0 0 0 1px #fff7db59;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden}
+#filmFrame77:after,#filmFrame77:before,#filmFrame77 i{content:"";position:absolute;inset:3.7%;--line:linear-gradient(#fff4d3c9 0 0);background:var(--line) left top / 18px 1.5px,var(--line) left top / 1.5px 18px,var(--line) right top / 18px 1.5px,var(--line) right top / 1.5px 18px,var(--line) left bottom / 18px 1.5px,var(--line) left bottom / 1.5px 18px,var(--line) right bottom / 18px 1.5px,var(--line) right bottom / 1.5px 18px;background-repeat:no-repeat;filter:drop-shadow(0 1px 1px #141f1b7d)}
+#filmFrame77:before{inset:0;background:none}
+#filmFrame77 i{inset:0;background:none}
+#filmFrame77 b,#filmFrame77 em{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(24px,5.45vmin,58px);aspect-ratio:1;border:1px solid #fff9ddac;border-radius:50%;box-shadow:0 1px 2px #121d194d}
+#filmFrame77 b,#filmFrame77 em{left:var(--focus-x,50%);top:var(--focus-y,50%)}
+#filmFrame77[data-focus] b{border-color:#ffe4a2;box-shadow:0 0 0 1px #3026168c,0 0 0 3px #fee5a044}
+#filmFrame77[data-focus] em{border-radius:2px}
+#filmFrame77 em{width:clamp(10px,2.6vmin,29px);border-color:#ffeab8b0}
+#filmFrame77 em:after{content:"";position:absolute;left:0;right:0;top:49%;height:1px;background:#fff9dfc4}
+.optics77,.filmButtons77{display:flex;align-items:center;justify-content:center;gap:6px;position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 14px);font-variant-numeric:tabular-nums}
+.optics77{top:max(12px,env(safe-area-inset-top));background:#101c1af2;border:1px solid #f2d8a365;border-radius:8px;padding:0 3px}
+#meter77{padding:0 12px;color:#efd7a8;font-weight:630;letter-spacing:.16em}
+.filmButtons77{bottom:max(13px,env(safe-area-inset-bottom))}
+#finder77 button{pointer-events:auto;color:#fffaed;background:#10211fe6;border:1px solid #e8d6ac7d;border-radius:8px;min-height:45px;padding:6px 14px;box-shadow:0 2px 9px #1526221c;white-space:nowrap}
+#finder77 button:hover{background:#30423d}
+#finder77 button:focus-visible{outline:3px solid #f8ca74;outline-offset:2px}
+#finder77 .optics77 button{border:0;box-shadow:none;border-left:1px solid #ffedc445;border-radius:0;background:transparent;min-width:92px}
+#finder77 .optics77 button:hover{background:#fff5dc23}
+#finder77 #release77{background:#f6dfac;color:#262b24;padding-inline:19px;border-color:#fff5d5}
+#release77 i{display:inline-block;border:2px solid #73352c;width:15px;aspect-ratio:1;border-radius:50%;background:#b14d36;vertical-align:-2px;box-shadow:inset 0 0 0 2px #f6dfac;margin-right:6px}
+#finder77 kbd{display:inline-block;font-size:12px;padding:0 5px;margin-right:6px}
+#release77 kbd{border-color:#78644199}
+#expose77{position:absolute;top:calc(50% + 6vmin);left:50%;transform:translate(-50%,-50%);letter-spacing:.12em;text-shadow:1px 1px 3px #071315}
+#finder77[data-quiet] :is(.optics77,.filmButtons77,#filmFrame77 b,#filmFrame77 em),#finder77[data-quiet] #filmFrame77:after{display:none}
+#finder77[data-busy] #filmFrame77:before{background:#0d15174f;animation:shutter77 .18s both}
+@keyframes shutter77{0%{background:#0d151789}100%{background:transparent}}
+#talent77 span{white-space:nowrap}
+#navstrip #talent77 kbd{margin-right:.36em}
+.touch #talent77 kbd{display:none}
+@media(max-width:730px),(max-height:515px){
+ #finder77{font-size:14px}
+ #finder77 kbd{display:none}
+ #meter77{padding:0 6px}
+ #finder77 .optics77 button{min-width:78px}
+ .optics77{top:max(5px,env(safe-area-inset-top))}
+ .filmButtons77{bottom:max(6px,env(safe-area-inset-bottom))}
+ #finder77 button{padding:5px 11px}
+}
+@media(max-width:330px){#meter77{display:none}}
+@media(prefers-reduced-motion:reduce){#finder77[data-busy] #filmFrame77:before{animation:none;background:transparent}}
+#photoReply77{color:#3e5146;line-height:1.5;font-size:14px;margin:6px 0}
+#lightbox #caption span{white-space:nowrap;font-variant-numeric:tabular-nums}
+#lightbox #develop77{color:#f7f4e6;background:#284d48;border-color:#284d48}
+#lightbox #develop77:focus-visible{outline-offset:3px}
+#lightbox #develop77:hover{background:#203b3d}
+@media(max-width:620px){
+ #lightbox figcaption{gap:6px;justify-content:space-between}
+ #lightbox #caption{flex:0 0 100%;order:-1;line-height:1.6}
+ #lightbox figcaption button{font-size:14px;min-height:44px;padding:6px 9px}
+}
+
+/* The real shutter and stow controls also demonstrate the optional first shot. */
+#finder77[data-lesson128] #expose77{
+ top:auto;bottom:calc(61px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+ width:max-content;max-width:94vw;text-align:center;font-weight:650;letter-spacing:.03em;
+ text-shadow:0 1px 3px #000,0 1px 6px #000,0 0 2px #000
+}
+#finder77[data-quiet] #expose77{display:none}
+#finder77[data-lesson128=shoot] #release77,#finder77[data-lesson128=close] #stow77{
+ outline:2px solid #ffda86;outline-offset:2px
+}
+@media(prefers-reduced-motion:no-preference){
+ #finder77[data-lesson128=shoot] #release77 kbd,#finder77[data-lesson128=close] #stow77 kbd{
+  --rest:0 2px #916735;--push:translateY(2px);--pressed:0 0 #916735;
+  animation:tap125 2.4s ease-in-out infinite
+ }
+}
+#map .book header .ribbons104 #prints104[data-lesson128]{
+ box-shadow:inset 0 0 0 3px #8b4627,inset 0 -6px #ba7048!important;background:#ffca78!important
+}

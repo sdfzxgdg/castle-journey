@@ -1,0 +1,130 @@
+:root{--deep:#e4ede9;--light:#132d29;--pale:#24423e;--tint:#15493f;--mark:#254d46;--chosen:#fbfffc;--edge90:rgba(49,68,66,.21);--veil:#1c29272c;--film:#ffffff34}
+#help .book,#nearbyChoices,#map .book{isolation:isolate;position:relative;background:var(--deep);color:var(--light);border-radius:23px;box-shadow:inset 0 1px #ffffff2a,0 12px 50px #14232633;border:1px solid #ffffff55;--rule:var(--edge90);--ink:var(--light);--blue:var(--mark);--bronze:var(--tint)}
+.mist90{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:-1}
+.mist90 canvas{position:absolute;inset:-36px;width:calc(100% + 72px);height:calc(100% + 72px);filter:blur(22px) saturate(.91)}
+.mist90:after{content:"";position:absolute;inset:0;background:linear-gradient(130deg,#ffffff12,transparent 58%),rgba(241,247,242,.68)}
+#map{background:var(--veil)}
+@media(min-width:891px) and (min-height:666px){
+ #map .book:has(#chartSpread:not([hidden])){width:min(100%,1360px,calc((100dvh - 182px)*1.436 + 350px))}
+}
+#map .book .mist90{border-radius:0}
+#map .book{scrollbar-color:#345b525c transparent}
+#map .book .folio button{border-radius:12px}
+#map .book header button{border-radius:14px}
+#map .book header button:not(:hover,:focus-visible){background:var(--film);color:var(--light)}
+/* Menu surfaces only. The entire in-world HUD keeps the original rules. */
+#help{background:var(--veil)}
+#help .book header{border:0;padding-bottom:6px}
+#help #bookState,#help .footnote,#help #travelDay,#help #crewCount{color:var(--pale)}
+#help #bookState{margin-left:5px;font-size:13px;letter-spacing:.09em}
+#help #bookTitle,#nearbyTitle{letter-spacing:.14em;font:670 23px var(--song)}
+#help button,#nearbyChoices #nearbyList button{border:1px solid var(--edge90);border-radius:12px;color:var(--light);background:var(--film);font-weight:520}
+#help #pageTabs{padding:8px 0 12px;border-bottom:1px solid var(--edge90);gap:4px}
+#help #pageTabs button,#help #back2,#nearbyChoices #nearbyCancel{border-color:transparent;background:transparent;color:var(--pale)}
+#help #pageTabs button[aria-current=page],#nearbyChoices #nearbyList button:is(:hover,:focus,.pointed){color:var(--chosen);background:var(--mark);border-color:transparent}
+#help #pageTabs button[aria-current=page]{font-weight:660;border-radius:22px}
+#help button:not(:disabled):is(:hover,:focus-visible),#help #pageTabs button:not(:disabled):is(:hover,:focus-visible),#help #back2:is(:hover,:focus-visible),#nearbyChoices #nearbyCancel:is(:hover,:focus-visible){background:var(--mark);color:var(--chosen)}
+#help button:focus-visible,#nearbyChoices button:focus-visible{outline:2px solid var(--light);outline-offset:2px}
+#help .pages{scrollbar-color:var(--edge90) transparent}
+#help .scenic h3{letter-spacing:.12em;color:var(--light);margin:4px 0}
+#help .scenic{padding:10px 1px 20px}
+#help .scenic .eyebrow{letter-spacing:.13em}
+#help #learn90{font-size:16px;color:var(--tint)}
+#help :is(#learn90,#myCrew){padding:11px 15px}
+#help #learn90:not(:disabled):is(:hover,:focus-visible){color:var(--chosen)}
+#help #leadBadge img{border:1px solid var(--edge90);border-radius:50%}
+#help #myCrew:is(:hover,:focus-visible) #crewCount{color:inherit}
+#help kbd,#nearbyChoices kbd{border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit}
+body:has(#nearbyChoices[open]) #hud,body:has(#help:not([hidden])) #toast{visibility:hidden}
+
+#help :is(#course90,#course90 select,.seals details[open]){background:#ffffff36;color:var(--light);border:1px solid var(--edge90)}
+#help :is(#tipOfDay,#photoStatus,#collectionNote,.cmdLabel){color:var(--pale)}
+#help :is(#course90 #follow90,button[aria-pressed=true],#collectionList .friend.leader){background:var(--mark);color:var(--chosen)}
+#help #pageTabs button:focus-visible,#help button:focus-visible,#nearbyChoices button:focus-visible{outline:3px solid #183a32;outline-offset:1px}
+#help #commandList kbd{background:#ffffff5e;border-color:var(--edge90)}
+#help #course90 select{background:#ffffff72}
+#help .book button:disabled{opacity:.61}
+#help #travelPanel button:is(:hover,:focus-visible):not(:disabled){background:var(--mark);color:var(--chosen)}
+#help #collectionList .friend{background:#ffffff4f}
+#help #collectionList .friend:not(:disabled):is(:focus-visible,:hover){background:var(--mark);color:var(--chosen)}
+#help #collectionList .friend:is(:focus-visible,:hover) .notYet{color:inherit}
+#help #collectionList .leader .tag{color:#fff7d0}
+#help #pageTabs button[aria-current=page]{font-weight:700}
+#help #quickTopics button,#help #albumTabs button{border-radius:24px}
+@media(max-width:720px),(max-height:540px){
+ #help #bookTitle,#nearbyTitle{font-size:18px;letter-spacing:.06em}
+ #help #pageTabs{padding:4px 0}
+ #help #pageTabs button{padding:4px;letter-spacing:0}
+ #help .scenic{padding:0 0 8px}
+ #help :is(#learn90,#myCrew){padding:6px 10px}
+}
+@media(prefers-reduced-transparency:reduce){.mist90{display:none}}
+
+
+/* Only offered when a valid earlier journey can be resumed. */
+#restartTrip{width:min(410px,calc(100vw - 36px));max-height:calc(100dvh - 32px);padding:clamp(18px,4vw,28px);border:1px solid #fff9;border-radius:23px;color:var(--light);background:var(--deep);box-shadow:0 12px 60px #132a3370}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ #restartTrip{background:linear-gradient(130deg,#f9fbf5ee,#e0eeebdb);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+}
+#restartTrip::backdrop{background:#10261d57}
+#restartTrip h2{font:700 1.38rem/1.4 var(--song);letter-spacing:.045em;margin:0}
+#restartTrip p{margin:12px 0 0;font-size:15px;line-height:1.65}
+#restartTrip #lastTrip{color:var(--tint);font-weight:600;font-size:14px}
+#restartTrip>div{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+#restartTrip button{flex:1 1 104px;min-height:46px;padding:9px 6px;letter-spacing:.06em;font-weight:600;font-size:15px;border-radius:12px;background:#ffffff68;color:var(--light);border:1px solid var(--edge90)}
+#restartTrip #cancelRestart{background:var(--tint);color:var(--chosen)}
+#restartTrip button:hover{box-shadow:inset 0 0 0 2px currentColor}
+#restartTrip button:focus-visible{outline:2px solid var(--tint);outline-offset:3px}
+
+/* Keep the same quiet, low placement for a place menu and its follow-up dialogue. */
+#nearbyChoices{
+ position:fixed;inset:auto 0 var(--base);margin:0 auto;
+ width:min(608px,calc(100vw - var(--left) - var(--right)));
+ max-height:calc(100dvh - var(--top) - var(--base));padding:2px 12px 10px;
+ border:0;border-radius:14px;box-shadow:0 3px 16px #17131c21;
+ background:rgba(255,253,246,.80);color:#1e2829;
+ -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+ --light:#1e2829;--tint:#39291b;--pale:#364044;--film:transparent;
+ --edge90:transparent;--mark:#fffffff2;--chosen:#302316;
+ overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere
+}
+#nearbyChoices::backdrop{background:transparent}
+#nearbyChoices header{padding-left:7px;gap:8px}
+#nearbyChoices #nearbyTitle{font:700 19px/1.3 var(--song);color:var(--tint);letter-spacing:.055em}
+#nearbyChoices header p,#nearbyChoices #nearbyCancel{
+ color:var(--pale);font-size:13px;white-space:nowrap;margin:0;letter-spacing:.02em
+}
+#nearbyChoices header p{margin-left:auto}
+#nearbyChoices #nearbyCancel{min-width:44px;padding:0 7px;border-radius:8px}
+#nearbyChoices kbd{margin-right:4px;padding:1px 4px}
+#nearbyChoices #voice90:not([hidden]){
+ display:block;max-width:none;padding:0 7px 10px;
+ font:530 17px/1.5 "PingFang TC","Microsoft JhengHei",sans-serif;
+ color:inherit;text-wrap:pretty
+}
+#nearbyChoices #nearbyList{
+ display:flex;flex-wrap:wrap;gap:4px;border:0;padding:0
+}
+#nearbyChoices #nearbyList button{
+ position:relative;flex:1 0 auto;min-width:0;max-width:100%;min-height:44px;
+ padding:5px 10px 5px 23px;gap:8px;white-space:normal;letter-spacing:.025em;
+ border:0;border-radius:9px;font-size:15px;line-height:1.45
+}
+#nearbyChoices #nearbyList button small{flex:0 1 auto;color:inherit;min-width:0}
+#nearbyChoices #nearbyList button.pointed::before{
+ content:"›";position:absolute;left:8px;font:600 20px/1 system-ui
+}
+#nearbyChoices button:focus-visible{outline:2px solid #594635;outline-offset:-2px}
+.touch #nearbyChoices #nearbyCancel kbd{display:none}
+@media(max-width:540px),(max-height:500px){
+ #nearbyChoices{padding:0 8px 8px;bottom:max(8px,env(safe-area-inset-bottom))}
+ #nearbyChoices #nearbyTitle{font-size:16px}
+ #nearbyChoices #voice90:not([hidden]){padding-bottom:7px;font-size:15px}
+ #nearbyChoices #nearbyList button{letter-spacing:0;padding-right:6px}
+}
+@media(max-width:440px){
+ #nearbyChoices #nearbyList button{flex-basis:100%}
+ #nearbyChoices header{gap:2px}
+ #nearbyChoices header p,#nearbyChoices #nearbyCancel{font-size:12px}
+}
+@media(prefers-reduced-transparency:reduce){#nearbyChoices{background:#fffdf6}}

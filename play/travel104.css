@@ -1,0 +1,47 @@
+/* Graphite and sewn paper for the journal only. Keep Esc and conversation glass. */
+:is(#map,#help.paper104) .book .mist90{display:none}
+#map .book,#help.paper104 .book{
+ --paper:#f7efd9;--ink:#433829;--rule:#73634a55;--light:#413a2d;--blue:#364f4a;--pale:#584931;--tint:#784722;
+ color:var(--ink);border:1px solid #9c805a;border-radius:6px 14px 14px 5px;
+ background:linear-gradient(90deg,#75573533,transparent 16px,transparent 99%,#856a423d),repeating-linear-gradient(0deg,#d2c39c10 0px,transparent 1px 4px),radial-gradient(ellipse at 40% 35%,#fffae9,#f1e5c9);
+ box-shadow:inset 7px 0 #664531,0 3px 0 #ddd0af,0 5px 0 #7d6547,0 7px 0 #d9c399,0 12px 0 #563d2a,0 24px 48px #1b120958;
+}
+#help.paper104 .book{width:min(94vw,1090px);height:min(87dvh,805px)}
+#map .folio{border-left:1px solid #87745659;box-shadow:-9px 0 19px -18px #261818}
+#map .folio button,#map .book header button{border-radius:4px}
+#map .book header button:not(:hover,:focus-visible){border-color:#84664455;color:#4c4234}
+#map #worldMap{border-color:#76603d70;box-shadow:inset 0 0 11px #76563026}
+#map #worldMap button:not(:is(.active,:hover,:focus-visible)) span{font-family:var(--song);font-weight:700;color:#332f24;background:#f4eacdb3;text-shadow:0 1px 2px #fff9e5}
+#map #destination{background:transparent;color:var(--ink)}
+.ribbons104,#roll104{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#map .book header .ribbons104 button,#help.paper104 .book .ribbons104 button{
+ font:700 16px/1.35 var(--song);letter-spacing:.08em;border:0;border-radius:3px 3px 0 0;min-height:42px;padding:6px 15px;background:#d5c4a180;color:#453928;border-bottom:2px solid #74563652
+}
+:is(#map,#help.paper104) .book .ribbons104 button:is([aria-current=page],:hover,:focus-visible){color:#fff9e8!important;background:#33554c!important;border-color:#ad7243!important}
+#map .book header .ribbons104 button[aria-current=page],#help.paper104 .book .ribbons104 button[aria-current=page]{box-shadow:inset 0 -3px #e2b979}
+#help.paper104 .ribbons104{margin:10px 0 3px;border-bottom:1px solid var(--rule)}
+#help.paper104 #prints button:not(:hover,:focus-visible){background:#fffaf0;border:1px solid #82705042;color:#463828;box-shadow:1px 3px 4px #69442029;border-radius:1px}
+#help.paper104 #collectionList article,#help.paper104 #collectionList details{background:#ede0c03d}
+#help #roll104 button,#help #prev104,#help #next104{min-width:44px;min-height:44px}
+#help #roll104 button[aria-pressed=true]{background:#334f48;color:white}
+#help #prints.index104 button:disabled{font:15px var(--song);min-height:72px;background:#86642e0a;color:#64533d;opacity:.85;border-style:dashed}
+#contact104 canvas{display:block;margin:12px auto 6px;width:auto;height:auto;max-width:99%;max-height:46vh;box-shadow:1px 3px 10px #43372455}
+#photoStatus{margin:7px 0}
+#stamp104{position:absolute;left:50%;top:14%;transform:translateX(-50%);text-align:center;color:#fff8e8;text-shadow:0 1px 4px #111,0 0 2px #000;font-weight:bold;pointer-events:none}
+#help.paper104 :is(#collectPanel,#photoPanel),#map #chartSpread{animation:turn104 .27s ease-out;transform-origin:left center}
+@keyframes turn104{from{transform:perspective(1500px) rotateY(-9deg);opacity:.44}to{transform:perspective(1500px) rotateY(0);opacity:1}}
+.still :is(#map,#help.paper104) .book :is(#collectPanel,#photoPanel,#chartSpread){animation:none}
+@media (prefers-reduced-motion:reduce){#help.paper104 :is(#collectPanel,#photoPanel),#map #chartSpread{animation:none}}
+@media(max-width:850px){
+ #map .book header{flex-wrap:wrap;gap:4px}
+ #map .book header .ribbons104{order:8;width:100%}
+ #map .book header .ribbons104 button{flex:1;min-height:38px}
+ #map .book header h2{font-size:19px}
+ #map #mapWhere{display:none}
+ #map .book header button{padding:5px 7px;font-size:14px}
+ #map .book header #layers{margin-left:auto}
+ #help.paper104 .book{width:97vw;height:93dvh}
+ #help #bookState{display:none}
+}
+@media(max-height:530px) and (min-width:600px){#map .book header .ribbons104{order:0;width:auto}#map .book header h2{display:none}}
+
