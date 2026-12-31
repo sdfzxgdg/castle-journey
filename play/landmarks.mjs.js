@@ -22,10 +22,11 @@ function local(b,X,Y,Z,a=0){
  rod:(p,q,h,c,t=h,n=7)=>b.beam(at(p),at(q),h,c,n,t),
  face:(A,B,C,D,c)=>b.quad(at(A),at(B),at(C),at(D),c)}
 }
-export function landmarks(scene,noise,soil){
+export function landmarks(scene,noise,soil,touch=false){
  const mat=naturalMaterial(noise,'town'),stone=naturalMaterial(noise,'stone'),leaves=naturalMaterial(noise,'leaf')
  const lamp=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}),all=[]
- for(const id of [0,1,2,3,5,6,8,10,11,12,13,14,15,17,18,19,20,22]){
+ const pending=new Set([0,1,2,3,5,6,8,10,11,12,13,14,15,17,18,19,20,22])
+ function build(id){
   const [name,X,Z,Y]=pins[id],g=new T.Group();scene.add(g);g.position.set(X,0,Z);g.name=name+'・沿途'
   const b=batch(),t=batch(),d=batch(),spark=batch(),R=random(377*id+3197),pick=a=>a[Math.floor(R()*a.length)]
   const H=(x,z)=>height(X+x,Z+z),mark=(x,z,w,h)=>soil.paint(X+x,Z+z,w,h,.59)
@@ -251,5 +252,13 @@ export function landmarks(scene,noise,soil){
   all.push(p=>{const gap=hypot(p.x-X,p.z-Z);g.visible=gap<1280;if(g.visible)rustle(gap)
    if(g.visible)for(const mesh of parts)mesh.visible=mesh.name!=='植物'||gap<(id===0?480:740)})
  }
- return p=>{for(const fn of all)fn(p)}
+ if(!touch)for(const id of pending)build(id)
+ return p=>{
+  if(touch)for(const id of pending){
+   const [,x,z]=pins[id]
+   if(hypot(p.x-x,p.z-z)>1420)continue
+   build(id);pending.delete(id);soil.tex.needsUpdate=true
+  }
+  for(const fn of all)fn(p)
+ }
 }

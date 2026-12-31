@@ -6,6 +6,7 @@
   failed('無法啟動遊戲，請重新載入。')
   return
  }
+ const packs=document.body.classList.contains('phone137')?23:25
  let done=false,count=0,scripts=0,last=performance.now(),observer
  const status=message=>{
   if(done||gate.hasAttribute('data-failed'))return
@@ -27,7 +28,7 @@
  function loaded(){
   count++
   if(count===1)observer?.disconnect()
-  status(count<23?'正在載入山海與城堡　'+count+' / 25':count<25?'正在準備旅人　'+count+' / 25':'正在繪製第一幕…')
+  status(count<packs-2?'正在載入山海與城堡　'+count+' / '+packs:count<packs?'正在準備旅人　'+count+' / '+packs:'正在繪製第一幕…')
  }
  function reconnect(){status('正在重試下載…')}
  addEventListener('packdone137',loaded)

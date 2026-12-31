@@ -79,7 +79,7 @@ function setTextures(T,maps,shade){
  }
  paper=t
 }
-export async function prepare(T){
+export async function prepare(T,mobile=false){
  const read=name=>asset137('assets/bay/'+name+'.bin').then(r=>r.arrayBuffer())
  // Decode the two biggest meshes in separate turns. No raw object array
  // keeps the harbour and village streams alive together during conversion.
@@ -89,9 +89,16 @@ export async function prepare(T){
   country=decode(T,await read('sato'),false)
  }
  const [skyTexture,maps,shade]=await Promise.all([prepareSky(T),read('surface'),read('street'),
-  villages(),read('wolf').then(raw=>{animal=decode(T,raw,true)})])
+  mobile?null:villages(),read('wolf').then(raw=>{animal=decode(T,raw,true)})])
  skyTexture.wrapS=T.RepeatWrapping;sky=skyTexture
  setTextures(T,maps,shade)
+ if(!mobile)return
+ // Defer these two large files, including their raw and decoded buffers.
+ // Their geometry and their collision shapes must become available together.
+ return {
+  async village(){ country=decode(T,await read('sato'),false) },
+  async harbour(){ bay=decode(T,await read('bay'),false) }
+ }
 }
 export function harborSet(T,scene){
  if(!bay)return ()=>{}

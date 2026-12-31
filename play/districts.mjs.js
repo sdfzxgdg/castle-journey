@@ -5,18 +5,34 @@ import {atelier,materials} from './craft.mjs.js'
 import {wildwood} from './woodland.mjs.js'
 import {village} from './hamlet.mjs.js'
 import {seaport} from './port.mjs.js'
-export function makeDistricts(T,scene,stamp,tex,ao){
+export function makeDistricts(T,scene,stamp,tex,ao,available=null){
  const {kit,time}=materials(T,tex)
- const zones=districts.map(([x,z],i)=>atelier(T,scene,kit,x,z,37+i*713,ao,i))
- village(T,zones[0])
- const forest=wildwood(T,zones[1])
- seaport(T,zones[2])
- const countryside=satoyama(T,scene,ao),drawHarbor=harborSet(T,scene)
- const switchers=zones.map(z=>z.finish())
+ let forest,countryside,drawHarbor
+ const switchers=[]
+ function open(i){
+  const [x,z]=districts[i],zone=atelier(T,scene,kit,x,z,37+i*713,ao,i)
+  if(i===0)village(T,zone)
+  if(i===1)forest=wildwood(T,zone)
+  if(i===2)seaport(T,zone)
+  return zone
+ }
+ if(!available){
+  const zones=districts.map((_,i)=>open(i))
+  countryside=satoyama(T,scene,ao);drawHarbor=harborSet(T,scene)
+  switchers.push(...zones.map(z=>z.finish()))
+ }
  return (dt,t,p,camera,quality,fog,fill,sun,underwater)=>{
   time.value=t
-  drawHarbor(t,p,camera,quality)
-  for(const f of switchers)f(p,quality,camera)
+  if(available)for(let i=0;i<districts.length;i++){
+   if(switchers[i]||!available(i,p))continue
+   const zone=open(i)
+   if(i===0)countryside=satoyama(T,scene,ao)
+   if(i===2)drawHarbor=harborSet(T,scene)
+   switchers[i]=zone.finish()
+   ao.tex.needsUpdate=true
+  }
+  drawHarbor?.(t,p,camera,quality)
+  for(const f of switchers)f?.(p,quality,camera)
   const distance=Math.hypot(p.x-6450,p.z-2936)
   const w=Math.min(1,Math.max(0,(158-distance)/82))*Math.min(1,Math.max(0,(235-camera.position.y)/30))
   if(w>0&&!underwater){
@@ -30,7 +46,7 @@ export function makeDistricts(T,scene,stamp,tex,ao){
    fill.groundColor.lerp(new T.Color(0xfac095),urban);sun.color.lerp(new T.Color(0xffd795),urban*.91)
    fog.density+=.000272*urban;fog.color.lerp(new T.Color(0xe3b9aa),.62*urban)
   }
-  countryside(dt,t,p,camera,quality,fill,sun,fog)
-  forest(t,p,w)
+  countryside?.(dt,t,p,camera,quality,fill,sun,fog)
+  forest?.(t,p,w)
  }
 }

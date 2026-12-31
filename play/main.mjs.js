@@ -102,18 +102,18 @@ import {inArch} from './nooks.mjs.js'
 import * as T from './vendor/three.module.min.js'
 import {castleAudio} from './src/castle-audio.mjs.js'
 import {init,support,walkSupport,bootSupport,height,waterY,collision,clamp,deck,skyX,skyZ} from './atlas.mjs.js'
-import {buildWorld} from './world.mjs.js'
+import {buildWorld} from './world.mjs.js?v=137s2'
 import {pins} from './routes.mjs.js'
 import {pilotKit} from './kit.mjs.js'
 const $=id=>document.getElementById(id),V=(...a)=>new T.Vector3(...a)
 const {sin,cos,atan2,hypot,round,PI,max,min,abs}=Math,step=1/60
 import {shelfAsset} from './art/cloud-shelf52.mjs.js'
-const [field,lakes,tex,portSheet,shelf52]=await Promise.all([asset137('land.bin').then(r=>r.arrayBuffer()),asset137('lakes.json').then(r=>r.json()),new T.TextureLoader().loadAsync('land.jpg'),asset137('assets/earth/port-air52.bin').then(r=>r.arrayBuffer()),shelfAsset().catch(()=>null),prepare(T),loadCharts(),loadScenery(),loadSpray()])
+const mobile137=matchMedia('(pointer: coarse)').matches
+const [field,lakes,tex,portSheet,shelf52,districtFiles137]=await Promise.all([asset137('land.bin').then(r=>r.arrayBuffer()),asset137('lakes.json').then(r=>r.json()),new T.TextureLoader().loadAsync('land.jpg'),asset137('assets/earth/port-air52.bin').then(r=>r.arrayBuffer()),shelfAsset().catch(()=>null),prepare(T,mobile137),loadCharts(),loadScenery(),loadSpray()])
 if(field.byteLength!==1401*976*2)throw Error('地形資料不完整')
 init(new Int16Array(field),lakes)
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(52,1,.25,19000)
 const passage90=threshold(T,scene,height,document.getElementById('veil90'))
-const mobile137=matchMedia('(pointer: coarse)').matches
 const renderer=new T.WebGLRenderer({antialias:!mobile137,alpha:false,powerPreference:mobile137?'default':'high-performance'})
 renderer.shadowMap.type=T.PCFShadowMap
 import {glass90} from './mist90.mjs.js'
@@ -140,7 +140,15 @@ import {forge109} from './forge109.mjs.js'
 import {spire109,spireLens109} from './spire109.mjs.js'
 import {rewards109} from './rewards109.mjs.js'
 const stops107=[north107(scene),south107(scene),west107(scene),spire109(scene),forge109(scene),adriano109(scene)]
-const update=buildWorld(scene,tex,renderer)
+const buildPhase137=text=>{
+ if(mobile137) $('loading').textContent=text
+}
+const turn137=()=>new Promise(resolve=>setTimeout(resolve,16))
+buildPhase137('正在鋪設草原…')
+if(mobile137)await turn137()
+const update=buildWorld(scene,tex,renderer,null,mobile137,districtFiles137)
+buildPhase137('正在準備城堡…')
+if(mobile137)await turn137()
 import {trailBirds} from './trail-birds86.mjs.js'
 const wildSites=wildSite77(scene)
 const roadside=meadow77(scene),highroads=highlands77(scene),duneland=dunes77(scene),floorCover=duff77(scene),seaFloor=tidegarden77(scene)
@@ -998,6 +1006,8 @@ function reset(){
  locate({...recovery,shore104:shore104.save(),wildlife104:wildlife104.save(),training101:{dive:diver101,flight:trained101},company:party.save(),flags:flags.save(),unlocked:unlocked||recovery.unlocked});setPage('play');notice('已回安全位置')
 }
 const avatar=walker(T,scene,bootSupport),traveler=avatar.root
+buildPhase137('正在準備旅人…')
+if(mobile137)await turn137()
 const fern=await dress(avatar,bootSupport)
 Object.assign(avatar.link,fern)
 avatar.rig.rider70=fern.vehicle
@@ -3917,7 +3927,25 @@ function frame(stamp){
   duneland(fieldEye,t,quality,prefs.still)
   floorCover(fieldEye,t,quality,prefs.still)
   seaFloor(fieldEye,t,quality,prefs.still)
-  if(!inner||high)update(dt,t,high||doors.preview||excursion()||trial.state||broom.state||(shuttle.riding?shuttle.position:pos),camera,high||excursion()||trial.state||usingPort77||fish.active?null:s,quality,helm.dock.rig,prefs.still)
+  const region137=high||doors.preview||excursion()||trial.state||broom.state||(shuttle.riding?shuttle.position:pos)
+  if(!inner||high){
+   const wait=update.approach137?.(region137)
+   if(wait){
+    // Fast travel or an old save can skip the prefetch radius. Do not
+    // advance movement into an unbuilt street while that request finishes.
+    const note=$('region137')
+    note.hidden=false
+    wait.then(()=>{
+     note.hidden=true
+     requestAnimationFrame(frame)
+    },()=>{
+     note.hidden=true
+     failed('無法讀取這一區，請確認連線後重新載入。')
+    })
+    return
+   }
+  }
+  if(!inner||high)update(dt,t,region137,camera,high||excursion()||trial.state||usingPort77||fish.active?null:s,quality,helm.dock.rig,prefs.still)
   party.step(dt,t,inner?.body?.foot||pos,inner,insideKey==='bath',play&&v.stage==='foot'&&!trial.state&&!shuttle.riding&&!broom.state&&!excursion()&&(!inner||insideKey==='bath'),
    !hidden&&!finder.active&&!doors.preview&&(!greeting||flags.has(0)),prefs.still)
   const cabin96=play&&insideBridge&&!doors.preview&&!dome.active
@@ -3977,9 +4005,9 @@ function frame(stamp){
   }
   if(window.__sailFinish&&meter&&peak<.005){const a=new Float32Array(256);meter.getFloatTimeDomainData(a);for(const u of a)peak=max(abs(u),peak)}
   if(!post113.started){
-   // Draw the static relief before enabling the first journey. The first M
-   // should never spend a whole audio scheduling window engraving the atlas.
-   paintMap();post113.launch();window.ready=true
+   // On phones, leave the atlas canvas for the first actual map visit.
+   if(!mobile137)paintMap()
+   post113.launch();window.ready=true
   }
  }
  requestAnimationFrame(frame)

@@ -180,8 +180,21 @@ function plaster(T){
  }
  return mat
 }
-export function buildCity(T,scene){
- const plan=streetPlan(),group=new T.Group(),mat=plaster(T)
+export function buildCity(T,scene,lazy=false){
+ const plan=streetPlan()
+ if(!lazy)return construct(T,scene,plan)
+ const map=paved(T,plan)
+ let built
+ return {map,update(p,quality){
+  if(!built){
+   if(hypot(p.x-X,p.z-Z)>2220)return
+   built=construct(T,scene,plan,map)
+  }
+  built.update(p,quality)
+ }}
+}
+function construct(T,scene,plan,atlas){
+ const group=new T.Group(),mat=plaster(T)
  group.position.set(X,0,Z);scene.add(group)
  const buckets=new Map(),color=new T.Color()
  let bucket,turn
@@ -286,7 +299,7 @@ export function buildCity(T,scene){
  }
  const openings=wardOpenings77(T,group,plan.plots,ground)
  group.userData.hillside=plan.plots.length
- return {map:paved(T,plan),update(p,quality){
+ return {map:atlas||paved(T,plan),update(p,quality){
   const x=p.x-X,z=p.z-Z
   const {x:lit,y:home}=porchUniform.value
   mat.userData.time.value.set(lit*(.311+.689*home),daylight.rain)
