@@ -121,7 +121,9 @@ const canvas=renderer.domElement;document.body.prepend(canvas)
 const updateGlass=glass90(canvas)
 const drawGallery=gallery(renderer,shelf52),studio77=darkroom77(renderer,drawGallery)
 const saveStore=travelStore(),known=new Set(),way=compass(i=>known.add(i))
-const prefs=normalizePrefs(await shelf('prefs').catch(()=>null),matchMedia('(prefers-reduced-motion: reduce)').matches,matchMedia('(pointer: coarse)').matches)
+const prefs=normalizePrefs(await Promise.race([
+ shelf('prefs').catch(()=>null),new Promise(resolve=>setTimeout(()=>resolve(null),3000))
+]),matchMedia('(prefers-reduced-motion: reduce)').matches,matchMedia('(pointer: coarse)').matches)
 let markActive=false,markFree=null,guideUntil=0
 let southChoice=false,southBound=false
 const currentLanding=()=>aim===9&&southBound?southPier:landing(aim)
@@ -3840,6 +3842,8 @@ function frame(stamp){
  }else next137=0
  const dt=clamp((stamp-now)/1000,0,.12);now=stamp
  if(post113.active){if(!away)post113.advance(dt);requestAnimationFrame(frame);return}
+ // A visible mobile page can lose focus to browser controls before its first frame.
+ if(away && mobile137 && screen==='title' && !document.hidden)away=false
  if(!away&&(worldActive()||screen==='title')){
   const play=worldActive(),liveInput=screen==='play'&&!morning.reading&&!interactionsUI.open&&!after.open
   finder.step(dt,held)

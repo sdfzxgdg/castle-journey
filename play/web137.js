@@ -3,5 +3,5 @@ if(window.top!==window.self){
 }else if(!window.DecompressionStream||!window.WebGL2RenderingContext){
  failed('請使用支援 WebGL 2 與資料解壓縮的新版 Safari 或 Chrome。')
 }else{
- import('./main.mjs.js').catch(()=>failed('請確認網路連線，再重新整理。'))
+ import('./main.mjs.js?v=137s1').catch(()=>failed('遊戲載入中斷，請重新載入。'))
 }

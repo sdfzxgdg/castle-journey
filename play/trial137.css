@@ -31,3 +31,7 @@
  #map .book #chartSpread .folio #notes106{order:3}
  #map .book #chartSpread .folio #how106{min-height:44px}
 }
+
+#opening132 .action113{flex-wrap:wrap;text-align:center}
+#opening132 #retry137{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid #aaa;border-radius:5px;color:white;text-decoration:none}
+#opening132 #retry137:focus-visible{outline:3px solid #ffdf88;outline-offset:3px}

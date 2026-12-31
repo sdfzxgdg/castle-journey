@@ -56,16 +56,15 @@ function decode(T,raw,skinned){
    }
    g.morphAttributes.position=targets;g.morphTargetsRelative=true
   }
-  g.setIndex(new T.BufferAttribute(read(Uint32Array,3*f).slice(),1))
+  const indices=read(Uint32Array,3*f)
+  g.setIndex(new T.BufferAttribute(n<65536?new Uint16Array(indices):indices.slice(),1))
   g.computeBoundingSphere();g.name=name
   return {name,g,far}
  })
  if(offset!==data.length)throw Error('模型長度錯誤')
  return {obj,bind:meta.bind,author:meta.author,pines:meta.pines||[],solids:meta.solids||[]}
 }
-export function setBuffers(T,wharf,canid,maps,shade,village){
- if(village)country=decode(T,village,false)
- const geometry=decode(T,wharf,false),creature=decode(T,canid,true)
+function setTextures(T,maps,shade){
  const a=new Uint8Array(maps)
  if(a.byteLength!==512*512*4)throw Error('材質資料不完整')
  const t=new T.DataTexture(a,512,512,T.RGBAFormat)
@@ -78,13 +77,21 @@ export function setBuffers(T,wharf,canid,maps,shade,village){
   grade.magFilter=T.LinearFilter;grade.minFilter=T.LinearMipmapLinearFilter
   grade.generateMipmaps=true;grade.needsUpdate=true
  }
- bay=geometry;animal=creature;paper=t
- return [bay,animal]
+ paper=t
 }
 export async function prepare(T){
- const [skyTexture,...raw]=await Promise.all([prepareSky(T),...['bay.bin','wolf.bin','surface.bin','street.bin','sato.bin'].map(n=>asset137('assets/bay/'+n).then(r=>r.arrayBuffer()))])
+ const read=name=>asset137('assets/bay/'+name+'.bin').then(r=>r.arrayBuffer())
+ // Decode the two biggest meshes in separate turns. No raw object array
+ // keeps the harbour and village streams alive together during conversion.
+ async function villages(){
+  bay=decode(T,await read('bay'),false)
+  await new Promise(resolve=>setTimeout(resolve,0))
+  country=decode(T,await read('sato'),false)
+ }
+ const [skyTexture,maps,shade]=await Promise.all([prepareSky(T),read('surface'),read('street'),
+  villages(),read('wolf').then(raw=>{animal=decode(T,raw,true)})])
  skyTexture.wrapS=T.RepeatWrapping;sky=skyTexture
- setBuffers(T,...raw)
+ setTextures(T,maps,shade)
 }
 export function harborSet(T,scene){
  if(!bay)return ()=>{}
