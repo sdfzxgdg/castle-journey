@@ -2,7 +2,7 @@
 // skyline on each bearing. The archived walk starts at the passenger lift.
 import {hangingStreets} from './art/sky-bastions52.mjs.js'
 import {registerUpperCity} from './sky-support52.mjs.js'
-import {skywalk} from './skywalk.mjs.js'
+import {skywalk} from './skywalk.mjs.js?v=137s5'
 import {windward,longGallery} from './art/windward-ring.mjs.js'
 import {cascades} from './inhabitants/canopy.mjs.js'
 import {ledgeFlight} from './inhabitants/ridge-birds.mjs.js'
@@ -27,9 +27,9 @@ export function islandAir52(range,fog){
  const t=Math.min(1,Math.max(0,(optical-1.14)/1.39))
  return (1-t)*(1-t)*(1+2*t)
 }
-export function aerie(scene,noise){
+export function* aerieStages(scene,noise){
  const root=new T.Group(),basin=new T.Group(),crowns=[],ivy=[],turf=batch()
- root.position.set(skyX,0,skyZ);root.add(basin);scene.add(root)
+ root.position.set(skyX,0,skyZ);root.add(basin);root.visible=false;scene.add(root)
  const rng=random(95362),pick=v=>v[Math.floor(v.length*rng())],wall=batch(),trees=batch(),leaves=batch(),metal=batch(),inner=batch(),bright=batch(),windows=batch()
  const stone=[0xcbb788,0xc5b78e,0xc6b99c,0xd6c59d,0xa69c88],ivory=0xe8d6ad,brass=0xb38a47,bronze=0x736143,dark=0x415351
  const green=[0x456936,0x517f3a,0x2c5a3f,0x698e36,0x4e7736],vine=[0x406330,0x648230,0x789744,0x4b6f30],soil=0x776746
@@ -48,7 +48,9 @@ export function aerie(scene,noise){
    b.quad(at(a,R+delta,top),at(e,R+delta,top),at(e,R-5,top),at(a,R-5,top),c)
   }
  }
+ yield
  for(let i=0;i<tiers.length;i++){
+  yield
   const [r,y]=tiers[i],bottom=i?tiers[i-1][1]:780,H=y-bottom
   const wallColor=pick(stone)
   cylinder(0,0,bottom,H-2,r,r,wallColor,192)
@@ -123,13 +125,17 @@ export function aerie(scene,noise){
    }
   }
  }
- const palace=skywalk(T,root,scene)
+ yield
+ const palace=yield* skywalk(T,root,scene)
+ yield
  const bastions=hangingStreets(root,palace)
  registerUpperCity(palace.city)
  const stems=beginGirth(batch()),infills=[],coppice=[]
  stems.girth.scale=.143
+ yield
  arbor(stems,crowns,ivy,stop,pad,palace.city.anchors52.roofs,coppice)
  // Bronze machine visible from the open water.
+ yield
  const core=new T.Mesh(new T.SphereGeometry(490,96,40,0,tau,PI/2,PI/2),new T.MeshStandardMaterial({color:0x304d53,metalness:.29,roughness:.69}))
  core.position.y=810;basin.add(core)
  for(let j=1;j<10;j++){
@@ -162,12 +168,18 @@ export function aerie(scene,noise){
    stop(x,z,2.31,809,811+h)
   }
  }
+ yield
  const gust=windward(root,tiers,trees,leaves,ivy,stop,pad,noise)
+ yield
  const flow=cascades(T,root,tiers,wall,trees,leaves,stop,infills)
+ yield
  const wards=hangingWard(root,tiers,pad,stop,soils,trees)
+ yield
  const reveal=underside(basin,metal,bright,wall,stop),hanging=terraces(root,trees,ivy)
+ yield
  const season=highCanopy(root,stems,crowns,infills,noise,palace.city,coppice)
  scene.userData.crown52=root.userData.crown52
+ yield
  const bole=stems.attach(root,ancientGrain(true),'千年樹・綿延的根脈',true)
  endGirth(stems,bole)
  // The highest exposed fork opens into clear sky. Do not assume the
@@ -193,13 +205,17 @@ export function aerie(scene,noise){
  ],true)
  const stoneMat=ashlar('city'),plant=naturalMaterial(noise,'leaf')
  turf.attach(root,ashlar('field',soils.tex),'七層城壁的草露臺',true)
+ yield
  const masonry=wall.attach(root,stoneMat,'風蝕外環、百拱長廊',true)
  const woodwork=trees.attach(root,finishSurface(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'bark'),'樹根與枝幹',true)
+ yield
  const leafy=leaves.attach(root,plant,'高空樹冠',false)
  const machinery=metal.attach(basin,naturalMaterial(noise,'town'),'承重環帶')
  bright.attach(basin,new T.MeshBasicMaterial({vertexColors:true}),'底部光井')
  const light=windows.attach(root,new T.MeshBasicMaterial({vertexColors:true}),'回廊的長窗')
+ yield
  const blossom=skyTerrace(root,noise,pad)
+ yield
  const path=inner.attach(root,stoneMat,'月泉入口',true)
  const render=(p,t=0,quality=true,refresh=true)=>{
   flow(t)

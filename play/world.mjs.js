@@ -3,9 +3,9 @@ import {stackPlume} from './stack52.mjs.js'
 import {porchUniform,porchLighting,roadBeam52} from './koriko-evening.mjs.js'
 import {air85,tide85} from './art/weather85.mjs.js'
 import {solarView} from './art/sky-dome.mjs.js'
-import {riparian} from './art/riparian.mjs.js'
+import {riparian} from './art/riparian.mjs.js?v=137s5'
 import {replant} from './art/regrowth.mjs.js'
-import {groundPlan,ravine,tread,mirror} from './art/ravine.mjs.js'
+import {groundPlan,ravine,tread,mirror} from './art/ravine.mjs.js?v=137s5'
 import {smelter} from './art/foundry.mjs.js'
 import {eastSand52,eastWindSea52} from './east-seabed.mjs.js'
 import {grazeland} from './art/croft.mjs.js'
@@ -25,15 +25,15 @@ import {addWater,flatOcean,meetsWater} from './art/basins.mjs.js'
 import {valleys} from './valleys41.mjs.js'
 import {marsh} from './watershed.mjs.js'
 import {landmarks} from './landmarks.mjs.js?v=137s2'
-import {terrace} from './dune/terrace.mjs.js'
+import {terraceStages} from './dune/terrace.mjs.js?v=137s5'
 import {windFields,valleyGL,rapidsGL} from './dune/plots.mjs.js'
 import {desertShader} from './dune/basin.mjs.js'
 import {keepHarbour} from './inlets.mjs.js'
 import {southCoast} from './south.mjs.js'
 import {saltRoad} from './saltroad.mjs.js'
 import {surveyBits} from './scatter.mjs.js'
-import {soundGarden} from './soundings.mjs.js'
-import {aerie} from './aerie.mjs.js'
+import {soundGarden,mountainLake} from './soundings.mjs.js?v=137s5'
+import {aerieStages} from './aerie.mjs.js?v=137s5'
 import {doorView} from './art/sky-doorview52.mjs.js'
 import {settlements} from './settlements.mjs.js'
 import {roadMap77,countryShade77} from './art/country77-routes.mjs.js'
@@ -65,11 +65,12 @@ import {daylight as sunPath,skyAt,illuminate,bindSky,weatherGL} from './almanac.
 import {daylight,streetLight} from './atelier.mjs.js'
 import {harborLight,skyCommon,baySurface} from './bay-light.mjs.js'
 import {underlight} from './shade.mjs.js'
-import {heartwood} from './heartwood.mjs.js'
+import {heartwood} from './heartwood.mjs.js?v=137s5'
 import {keepTrail} from './landings.mjs.js'
 import {managed,biomeColor} from './landscape.mjs.js'
 import {makeDistricts} from './districts.mjs.js?v=137s2'
 import {patina} from './patina.mjs.js'
+import * as cape137 from './cape.mjs.js'
 import {withCapeCut,mountCape,capeGrove} from './cape.mjs.js'
 import {nooks} from './nooks.mjs.js'
 import * as T from './vendor/three.module.min.js'
@@ -97,6 +98,22 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
     if(shade)shade.needsUpdate=true
    }
    return draw(...args)
+  }
+ }
+ // One slice per frame during normal approach. Teleports and old saves
+ // inside the safety radius still require all collision data immediately.
+ let spent137=false
+ function stages137(build){
+  let job
+  return urgent=>{
+   if(!urgent&&spent137)return
+   spent137=true
+   job??=build(scene,nTex)
+   const end=performance.now()+5
+   do{
+    const part=job.next()
+    if(part.done){job=null;return part.value}
+   }while(urgent||performance.now()<end)
   }
  }
  const range137=(p,x,z)=>hypot(p.x-x,p.z-z)
@@ -215,13 +232,18 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
  // Keep the collision field intact. Create render buffers only inside the
  // visibility radius plus one tile; release them one more tile beyond it.
  const active137=new Map()
+ let keepRange137=0,shrink137=0
  function terrain137(p,range){
+  // Bound retained terrain by the previous high-water radius for two
+  // seconds only. Do not extend the draw distance or build hidden tiles.
+  const now=performance.now()
+  if(range>=keepRange137||now>shrink137){keepRange137=range;shrink137=now+2000}
   for(let Z=0;Z<975;Z+=H)for(let X=0;X<1400;X+=W){
    const k=Z*1400+X,tile=active137.get(k)
    const d=hypot(X*8+400-p.x,Z*8+300-p.z)
    if(!tile&&d<range+890){
     active137.set(k,buildTile137(X,Z))
-   }else if(tile&&d>range+1550){
+   }else if(tile&&d>keepRange137+1550){
     scene.remove(tile)
     // The regular indices belong to the whole map, not the outgoing tile.
     if(indices.includes(tile.geometry.index))tile.geometry.setIndex(null)
@@ -372,16 +394,17 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
  // uses the opaque depth behind it, including fins, animals and reefs.
  scene.userData.surface52=ocean
  const inland=addWater(T,scene,waterMat)
- const windArt=district137(()=>terrace(scene,nTex),
-  p=>range137(p,3960,1176)<3250||range137(p,5480,1550)<2420,2)
+ const desert137=stages137(terraceStages),island137=stages137(aerieStages)
+ let windArt
  const grove=groves(scene,nTex,soil,stamp)
  const animation=places(T,scene,height,block,nTex,grove.grow)
  let skyRegion,aperture
- function openSky137(){
-  skyRegion=aerie(scene,nTex)
+ function openSky137(urgent){
+  skyRegion=island137(urgent)
+  if(!skyRegion)return
   aperture=doorView(renderer,scene,sun,sky,skyRegion)
  }
- if(!touch)openSky137()
+ if(!touch)openSky137(true)
  const sunBreaks=shafts(scene,dir,nTex)
  const rock=escarpments(scene,nTex,soil,grove.grow)
  const villages=settlements(scene,nTex,soil,grove.grow)
@@ -394,13 +417,51 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
  const stems52=fleabane(scene),patch=verge77(scene,tended77,common.tm,copses77.cells,city.map.image), plume=stackPlume(scene,nTex)
  survey77?.({cells:copses77.cells,patch,wards:city.map})
  const underwaterCity=district137(()=>soundGarden(scene,nTex),
-  p=>range137(p,8040,4600)<1750||range137(p,5910,2520)<510||p.y<8&&p.x>3150,1),animateNooks=nooks(scene,stamp),outdoors=encounters(scene,nTex)
+  p=>range137(p,8040,4600)<1750||p.y<8&&p.x>3150,1),animateNooks=nooks(scene,stamp),outdoors=encounters(scene,nTex)
+ const lake137=district137(()=>mountainLake(scene,nTex),p=>range137(p,5910,2520)<560,1)
  const quay=district137(()=>saltRoad(scene,nTex),p=>range137(p,8230,4320)<1890)
- const woodbank=district137(()=>heartwood(scene,nTex,soil,fieldView),forest137,0,soil.tex)
- const ridge51=district137(()=>ravine(scene,soil,plan51),forest137,0,soil.tex),
-  banks52=district137(()=>riparian(scene,soil,plan51),forest137,0,soil.tex),
-  renew52=district137(()=>replant(scene,soil),forest137,0,soil.tex)
- const updateCape=district137(()=>mountCape(T,scene,block,stamp,tex,nTex),p=>range137(p,8254,4180)<2650)
+ // Stage one bounded slice before drawing, including on frames that
+ // reuse the previous LOD. Never display partially filled batches.
+ function woodland137(build,reach){
+  const group=new T.Group()
+  group.visible=false
+  scene.add(group)
+  const run=stages137(()=>build(group))
+  let draw
+  return (p,quality,refresh)=>{
+   let first=false
+   if(!draw){
+    const distance=range137(p,6010,2710)
+    if(touch&&distance>reach)return
+    // A flight resumed above the canopy can stream decorative layers.
+    // Keep ground arrivals synchronous for close-up details.
+    draw=run(!touch||(distance<1210&&p.y<226))
+    if(!draw)return
+    soil.tex.needsUpdate=true
+    group.visible=first=true
+   }
+   if(first||refresh)draw(p,quality)
+  }
+ }
+ const woodbank=woodland137(g=>heartwood(g,nTex,soil,fieldView),1810)
+ const ridge51=woodland137(g=>ravine(g,soil,plan51),1710),
+  banks52=woodland137(g=>riparian(g,soil,plan51),1610),
+  renew52=district137(()=>replant(scene,soil),p=>range137(p,6010,2710)<1510,0,soil.tex)
+ // Some clients may still have the previous unversioned atlas dependency.
+ const coast137=stages137(function*(){
+  const args=[T,scene,block,stamp,tex,nTex]
+  if(cape137.mountCapeStages)return yield* cape137.mountCapeStages(...args)
+  return mountCape(...args)
+ })
+ let showCape
+ function updateCape(p,t,quality){
+  if(!showCape){
+   const d=range137(p,8254,4180)
+   if(touch&&d>=2840)return
+   showCape=coast137(!touch||d<1910)
+  }
+  showCape?.(p,t,quality)
+ }
  const tideClock=valleys(T,scene,nTex,grove.grow),foliage=grove.finish()
  const horizons=landmarks(scene,nTex,soil,touch)
  const ports137=[
@@ -446,7 +507,12 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
  const advance=(dt,t,p,camera,s,quality,carrier,still85=false)=>{
    breeze(t,still85?0:sunPath.wind);tideClock(t);graze(dt,t,p,s);farms52(p,t,quality);hedges52(t,p,s);firelight(p,t)
    common.tideLevel.value=marsh.y
-   windArt(dt,t,p,camera)
+   spent137=false
+   if(!windArt){
+    const edge=min(range137(p,3960,1176)-3150,range137(p,5480,1550)-2300)
+    if(!touch||edge<420)windArt=desert137(!touch||edge< -840)
+   }
+   windArt?.(dt,t,p,camera)
    let underwater=camera.position.y<waterY(camera.position.x,camera.position.z)-.04
    skyAt(camera.position,villageState,dt,underwater);wet.value=sunPath.rain;bloomLevel52.value=harvest52();pushSky()
    common.sub.value=underwater?1:0;common.tm.value=t
@@ -529,7 +595,7 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
    // the light frustum. Retain close-range contact detail on foot.
    waterMat.uniforms.waterDensity47.value=scene.fog.density
    const rangeRing=hypot(p.x-skyX,p.z-skyZ)
-   if(!skyRegion&&rangeRing<(p.y>530?2300:1780))openSky137()
+   if(!skyRegion&&rangeRing<(p.y>530?2750:2170))openSky137(rangeRing<(p.y>530?2050:1580))
    const H=lightReach(rangeRing,p.y,camera.position.y,camera.position.y-max(height(p.x,p.z),waterY(p.x,p.z)),skyRegion?.palace.active??false)
    const span=shadowSpan120(H,prevShadow)
    if(span!==prevShadow){
@@ -560,14 +626,15 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
      const g=tile.geometry,d=hypot(g.boundingSphere.center.x-p.x,g.boundingSphere.center.z-p.z)
      g.index=g.atlasIndices[g.basin47||d<(quality?1540:920)?0:1];tile.visible=d<far47+g.boundingSphere.radius
     }
-    ridges52(p,quality);horizons(p);borders(p,quality);woodbank(p,quality);ridge51(p,quality);banks52(p,quality);renew52(p);villages(p,quality);rock(p,quality);foliage(p,quality,forestGround);stems52(p,camera,quality,t,true)
+    ridges52(p,quality);horizons(p);borders(p,quality);renew52(p);villages(p,quality);rock(p,quality);foliage(p,quality,forestGround);stems52(p,camera,quality,t,true)
     for(const m of shelterTrees)if(m.visible)windbreak.enable(m)
    }
+   woodbank(p,quality,refresh);ridge51(p,quality,refresh);banks52(p,quality,refresh)
    stems52(p,camera,quality,t,false)
    fieldView.screen(camera)
    const portalFrame=aperture?.(t,p,camera,quality)
    skyRegion?.(p,t,quality,refresh||portalFrame)
-   northCoast(p);coastal(p,t,quality);quay(p,t,quality);animation?.(dt,t,p.x,p.z);plume(t,s,carrier,camera,quality);animateNooks(t,p);underwaterCity(t,p,camera,quality);outdoors(t,p);updateCape(p,t,quality);local(dt,t,p,camera,quality,scene.fog,fill,sun,underwater)
+   northCoast(p);coastal(p,t,quality);quay(p,t,quality);animation?.(dt,t,p.x,p.z);plume(t,s,carrier,camera,quality);animateNooks(t,p);underwaterCity(t,p,camera,quality);lake137(t,p,camera);outdoors(t,p);updateCape(p,t,quality);local(dt,t,p,camera,quality,scene.fog,fill,sun,underwater)
    // Skip districts behind optically opaque fog. Keep the sky at infinity
    // and at least two terrain tiles behind the last discernible silhouette.
    illuminate(sun,fill,scene.fog,underwater)

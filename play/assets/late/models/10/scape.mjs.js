@@ -4,7 +4,7 @@ const archivedCity=(()=>{
  * Original openwork ring city design. No image, film character or imported model.
  * +Y up; all dimensions in model metres. Geometry materialized as indexed meshes.
  */
-function createModel(T){
+function* createModel(T){
  const {cos,sin,sqrt,max,min,abs,exp}=Math, PI=Math.PI,tau=2*PI;
  const V=(...a)=>new T.Vector3(...a);
  const cap=(x,l=0,h=1)=>max(l,min(h,x)), lrp=(a,b,u)=>a+(b-a)*u, smooth=(a,b,x)=>{let t=cap((x-a)/(b-a));return t*t*(3-2*t)};
@@ -208,6 +208,7 @@ function createModel(T){
       path.push(radi(ang,coreR(u,ang)+1.4,coreY(u)));rad.push(r*(1-.42*u));
    }vine(path,rad,i%4?0x324353:0x718990,5);
  }
+ yield;
  complete('01 · 懸垂岩腹與放射石脊');
  for(let i=0;i<19;i++){
     const a=tau*i/19,pts=[],rr=[],length=rand(.63,1.01),radius=rand(3.6,8);
@@ -225,6 +226,7 @@ function createModel(T){
       vine([pts[j],[x+4,y-19,z+6],[x+1,y-35,z+2],[x-2,y-rand(38,72),z+4]],[rr[j]*.51,1.8,.65,.025],0x4d4732,5);
     }
  }
+ yield;
  complete('02 · 裂隙間的盤根和垂鬚');
  // Projective gateway: vaulted upper stones and flanking piers leave an actual
  // opening. A second narrow archivolt gives depth to the internal passage.
@@ -262,7 +264,9 @@ function createModel(T){
     }
  }
  const storeys=[[417,-19,87,32,16],[325,43,96,25,15.5],[240,115,79,19,13.8]];
+ yield;
  for(const [l,[r,y,h,n,Rt]] of storeys.entries()){
+  yield;
    const arc=tau/n,start=[-.13,.137,-.045][l],gap=l===0?[6,7,18,25]:l===1?[2,12,17]:[11];
    if(l>0){
      cylinder(0,y-9,0,r-24,h+4,ochre,n*3,r-31);
@@ -325,6 +329,7 @@ function createModel(T){
    complete(['03 · 外環透空拱廊與支臂','04 · 中環斷牆、穹頂塔','05 · 高城和頂部草坪'][l]);
  }
  // The gap between rings is structural. Only 9 high crossing bridges join them.
+ yield;
  for(let j=0;j<9;j++){
     const a=.051+tau*j/9,from=radi(a,318,73),to=radi(a,413,63);
     at(a,365,68);
@@ -335,6 +340,7 @@ function createModel(T){
     }
     frame=null;
  }
+ yield;
  complete('06 · 斷層間的九座連橋');
  // Reservoir canopy differs from the stone core. Circular rooflights and
  // shuttered houses are interleaved with open tree trunks and soil terraces.
@@ -373,6 +379,7 @@ function createModel(T){
    const a=tau*i/19,r=rand(12,19);at(a,rand(155,180),194);
    conservatory(r,rand(15,39),0xcecdb0,0x968975,0x866c57,10);frame=null;
  }
+ yield;
  complete('07 · 樹下的白塔與錯層屋頂');
  const trunk=0x4d5040;
  vine([[-7,196,-9],[4,228,-5],[15,256,7],[9,287,10],[13,317,0],[-7,367,9]],[51,36,34,27,22,11],trunk,22,.175);
@@ -383,6 +390,7 @@ function createModel(T){
     vine([pts[2],radi(a-.061,107,300),radi(a-.262,148,340),radi(a-.194,178,347)],[9,7,4,.26],0x3e4a38,6);
     vine([pts[0],radi(a,42,222),radi(a+.25,75,208),radi(a+.401,124,207)],[19,14,9,1.3],0x686047,7);
  }
+ yield;
  complete('08 · 中央古樹和分叉主幹');
  // A continuous crown with lobed rims, shadow undercuts and leaf clusters.
  function foliage(x,y,z,r,sy,sz,base,n=11,m=6,k=1){
@@ -396,6 +404,7 @@ function createModel(T){
    });
  }
  const greens=[0x327556,0x377c5a,0x3c825b,0x3c795c,0x518358,0x588f58,0x346e55];
+ yield;
  foliage(8,349,-3,201,74,184,0x4b875e,49,15,.415);
  for(const [n,r,y,rad,ry] of [[19,153,312,64,36],[16,128,355,65,46],[11,88,385,59,39],[5,42,400,57,37]]){
    for(let i=0;i<n;i++){
@@ -429,6 +438,7 @@ function createModel(T){
     const turn=rand(0,tau),a=Math.abs(cos(turn))<.118?turn+.23:turn,[x,y,z]=radi(a,rand(250,257),139);
     bush(x,y,z,rand(4.3,13),pick([leaf,sage,deep]),rand(.64,1.51));
  }
+ yield;
  complete('10 · 高城外緣的小樹林');
  orchard52=false;basinHedges=true;
  // The garden is part of the same model, not a second miniature. Its
@@ -458,6 +468,7 @@ function createModel(T){
     const x=rand(-42,42),z=pick([5.5,6.4])+rand(-.9,.9);
     box(x,lawn(x,z)+.042,z,rand(.1,.37),.019,rand(.087,.22),0xd1c194,0,rand(0,2));
  }
+ yield;
  complete('11 · 雙軸草庭和風化的石路');
  function column(x,z,h,r,broken=false){
    box(x,.27,z,r*3.4,.37,r*3.4,stucco);
@@ -488,6 +499,7 @@ function createModel(T){
    const x=16+j*2.2;box(x,.29,13,2.187,.42,.64,topstone);
    if(j<4)cylinder(x,.492,13,.202,rand(.64,1.22),ivory,9);
  }
+ yield;
  complete('12 · 立柱、倒柱與殘牆');
  for(const [x,z,r] of [[-15,14,4.88],[18,-19,5.487]]){
    frame=space([x,G,gz+z]);
@@ -507,6 +519,7 @@ function createModel(T){
    }
    frame=null;
  }
+ yield;
  complete('13 · 雨水圓池與弧形花棚',enamel);
  frame=space([0,G,gz]);
  for(let j=0;j<100;j++){
@@ -535,6 +548,7 @@ function createModel(T){
      edge4([x+.045,y+h-.02,z],[x+.142,y+h-.007,z-.042],[x+.16,y+h+.045,z],[x+.076,y+h+.057,z+.049],c);
    }
  }
+ yield;
  complete('14 · 花草、綠籬與遠柏');
  // A caretaker's compact two-wheel seed wagon, two benches, pots, rain can:
  // ordinary human-scale objects rather than a replica of a movie character.
@@ -577,6 +591,7 @@ function createModel(T){
     for(let i=0;i<4;i++)box(0,.451,i*.119-.177,1.929,.071,.112,i%2?cedar:wood);
     for(let i=0;i<2;i++)box(0,.708+i*.147,-.198,1.942,.129,.055,cedar);
  }
+ yield;
  complete('15 · 園丁小車、盆栽、長椅');
  // Gardening precinct. A gravity-fed cistern wraps the west lawn;
  // shadowed passage behind, small inset crossing and plants over its rim.
@@ -625,6 +640,7 @@ function createModel(T){
  shadow(1.78,11,.44,1.093,0x467642,lawn,.06,.019);
  shadow(9.84,3.91,1.17,.36,0x43683b,lawn,.026,.017);
  basinHedges=false;
+ yield;
  complete('18 · 蓄水園、引水渠和綠蔭拱廊');
  for(let i=-5;i<6;i++){
    const a=.105*i,h=9+2.3*cos(a*19);
@@ -651,6 +667,7 @@ function createModel(T){
     }
     frame=null;
  }
+ yield;
  complete('19 · 白塔底層的藤蔭迴廊與露臺村舍');
  // Intermediate settlement. The stepped main island is not an empty lawn:
  // a continuous cistern walk follows the old parapet and breaks at overlooks.
@@ -679,11 +696,13 @@ function createModel(T){
        bush(x,Y,z,rand(1.47,2.19),pick([sage,leaf,0x4e7650]),rand(.75,1.56));
     }
  }
+ yield;
  complete('20 · 中層環城步道和沿街小屋');
  // True volumes in front of an unlit vertex-colour atmospheric sphere.
  // No background photographs, billboards or exported sky files.
  const sky=t=>blend(0x7bbdd8,0x328aba,smooth(-.41,.713,t));
  grid(37,82,(u,v)=>{const a=u*tau,b=(v-.5)*PI,y=sin(b),r=3570;return[[r*cos(b)*sin(a),r*y,r*cos(b)*cos(a)],sky(y),.96+.035*cos(a+1.1)]},true);
+ yield;
  complete('16 · 天空漸層',sea);
  function cloud(x,y,z,r,sy,sz,n=10,m=5){
    const phase=rand(0,tau);
@@ -716,6 +735,7 @@ function createModel(T){
       const k=rand(-1,1);cloud(x+k*1.3*r,y+(1-k*k)*r*.77+rand(-.4,.31)*r,z+rand(-.55,.19)*r,rand(.32,.93)*r,rand(.31,.64)*r,rand(.29,.86)*r);
     }
  }
+ yield;
  complete('17 · 積雲、薄霧與下層雲海',sea);
  // All additions share the previous approved scene coordinates. Reuse its
  // skyline and garden verbatim; release only two portals and road clearances.
@@ -974,6 +994,7 @@ function createModel(T){
     }
     for(let j of [-1,1])banner([258*s,139.65,j*4.768],0x277679,5.4);
  }
+ yield;
  complete('27 · 貫城雙門與有頂石隧道');
  // This is the actual lower chamber, in the unfilled volume below the old
  // crown. The 70×70 m reserve under the trunk remains free of objects.
@@ -1018,6 +1039,7 @@ function createModel(T){
    }
    frame=null;
  }
+ yield;
  complete('28 · 古根交纏、儲雨池、中央空庭');
  // Vaulted aisles line the perimeter of the chamber and visibly support the
  // ceiling. Every fourth portico is breached to expose a ruin and mini grove.
@@ -1051,6 +1073,7 @@ function createModel(T){
    }
    frame=null;
  }
+ yield;
  complete('29 · 石柱大廳、倒塌石廊與內庭柱列');
  // A chain of different stops on the routes. No text or icon textures.
  for(let i=0;i<22;i++){
@@ -1078,6 +1101,7 @@ function createModel(T){
     ell(x,y+3.012,z,.337,.454,.315,amber,6,4);
     cylinder(x,y+3.369,z,.541,.393,0x635844,7,.064);
  }
+ yield;
  complete('30 · 市集彩棚與巡城燈');
  
  // Eight converging rain gutters under the roof. The suspended brass
@@ -1136,6 +1160,7 @@ function createModel(T){
       }
    }
  }
+ yield;
  complete('31 · 星盤藻井、蓄水庭果樹與拱廊高窗');
 
 // Independent addition: crown meadow, walk-up passages, service quay.
@@ -1179,6 +1204,7 @@ function createModel(T){
   post(A,.27,.985,granite,brass);
   if(j%3===0)bush(A[0],234,A[2],rand(.41,1.09),pick([leaf,ivy,sage]),.8);
  }
+ yield;
  complete('32 · 環樹高草甸與砌石懸臺');
  // Two different approaches; the narrow waist is a gap in the inherited towers.
  for(const r of [apron,petals,centralBranch,crownUp,crownDown]){
@@ -1228,6 +1254,7 @@ function createModel(T){
     }
    }
  }
+ yield;
  complete('33 · 花圃與西塔兩座登橋、根心環步道');
  // Tree-sheltered meadow. The small circular lawn is a place reservation, not a character.
  const flagstone=(x,z,r,h,broken=false)=>{frame=space([x,233.948,z]);column(0,0,h,r,broken);frame=null;};
@@ -1317,6 +1344,7 @@ function createModel(T){
    const a=tau*i/6;tri(radi(a,.18,.057),radi(a-.37,.406,.057),radi(a+.37,.406,.057),ivory);
  }
  frame=null;
+ yield;
  complete('34 · 環樹雨泉、光井、列柱與空花位');
  // Broad apron and a separate, striped low boarding zone: neither is a playable vehicle.
  const rimY=coastY;
@@ -1369,6 +1397,7 @@ function createModel(T){
    const Z=Math.sqrt(391*391-X*X);
    tri([X+.8,arrowH,Z-1.3],[X+.8,arrowH,Z+1.3],[X-1.36,arrowH,Z+.075],arrowTone);
  }
+ yield;
  complete('35 · 大堡泊台、迷你泊位及纜繩');
 
 
@@ -1430,6 +1459,7 @@ function createModel(T){
        }
     }
  }
+ yield;
  complete('36 · 左右塔隙之間的雙石橋');
  const lowZ=-38.1,highZ=26.27;
  const leftX=z=>99.6+15.4*(1-smooth(-31,-23.3,z))+9.35*(1-smooth(-38.1,-32,z))+6.84*smooth(15,26,z)+.74*cos(z*.17);
@@ -1467,6 +1497,7 @@ function createModel(T){
     edge4(ta(a,.024,-3.4),ta(b,.024,-3.4),ta(b,.29,-7.24),ta(a,.29,-7.24),0x8c806a);
     tri(ta(a,.29,-7.24),ta(b,.29,-7.24),[121,242,-5],0x5b5346);
  }
+ yield;
  complete('37 · 樹梢花庭的砌台與草坪');
  for(let i=2;i<trails.length;i++){
     const p=trails[i],n=p.path.length-1;
@@ -1478,6 +1509,7 @@ function createModel(T){
       return [[x,y,z],c,bake(x,z)*rand(.94,1.08)];
     });
  }
+ yield;
  complete('38 · 草庭的分岔砂徑');
 
 
@@ -1555,6 +1587,7 @@ function createModel(T){
    box(x,y+h,z,.877,.19,L*.988,pick(paleStone),.027,angle,.02);
    if(j%4)bush(x,y+h+.07,z,.8,pick(patina),.41)
  }
+ yield;
  complete('39 · 風蝕柱鼓、倒柱和草縫殘牆');
  // A shallow lens of blue-green water, with cap stones and scattered floating leaves.
  const waterRanges=[];
@@ -1597,6 +1630,7 @@ function createModel(T){
        }
     }
  }
+ yield;
  complete('40 · 水鏡與小蓮池',enamel);
 
 
@@ -1674,6 +1708,7 @@ function createModel(T){
      }
    }
  }
+ yield;
  complete('41 · 樹冠支根、背光樹叢與雲窗');
 
 
@@ -1737,6 +1772,7 @@ function createModel(T){
      }
    }
  }
+ yield;
  complete('42 · 草石接縫、白花和黃花');
 
  // Materials only. Existing object transforms, faces, fog, lamps & draw ranges are untouched.
@@ -2269,7 +2305,7 @@ const openedGallery=(()=>{
 // Heliotrope / submerged gallery. A separate dry observation passage, metres, +Y up.
 // Original environmental design. No film pixels, characters, story events or borrowed game art.
 // Only the 200-triangle east arch segment is a direct extract of our archived v47 geometry.
-function createModel(T){
+function* createModel(T){
  const group=new T.Group();group.name='HELIOTROPE / submerged gallery • local test';
  const {PI,sin,cos,sqrt,hypot,max,min,abs,pow,atan2,floor,exp}=Math,TAU=2*PI;
  const L=(x,y,t)=>x+(y-x)*t,cl=t=>min(1,max(0,t)),ss=t=>(t=cl(t),t*t*(3-2*t));
@@ -2597,12 +2633,14 @@ function createModel(T){
     }
  }
  for(let i=0;i<703;i++){
+  if(i%120===0)yield;
     const x=(i%2?-1:1)*R(5.28,25),z=R(-107,-52),y=R(104,136.11),r=R(.019,.099);
     ring(beams,mix(0x58a8a7,0xc9f3dd,R(.06,.97)),[x-r,y,z],[x,y+r,z],[x+r,y,z],[x,y-r,z])
  }
 
 
  // Thick retaining piers and stone spandrels close every wet side of the two vault mouths.
+ yield;
  for(const [d,w,h,ht] of [[60.69,4.18,4.9,3.55],[102.96,3.862,3.83,3.27]]){
    const col=0x214956;
    
@@ -2649,6 +2687,7 @@ function createModel(T){
  }
  // Stone well, backlit gap, distant gallery. No luminous window painted on the approach wall.
  const R0=35,zc=-141;
+ yield;
  surface(daylight,87,28,(u,v)=>{
     const a=L(2.02,TAU+1.121,u),x=R0*cos(a),z=zc+31*sin(a),y=L(70,173,v);
     const f=ease(99,139,y),n=ease(-142,-165,z);
@@ -2687,6 +2726,7 @@ function createModel(T){
     if(d>128)plant(x,-d,1.874,y+h,d%5)
  }
  // Uprights outside walking clearance. Splayed roots frame the warm opening.
+ yield;
  root([[-15,155,-139],[-6,145,-130],[-9,133.3,-128],[-11,123,-131],[-15,116,-138],[-8,96,-144],[-3,83,-149]],[6.3,4.5,3,3.59,2.27,1.64,.34],0x49412b,true);
  root([[11.7,154,-151],[9.6,143.6,-148],[7.67,133.1,-143],[11,124,-146],[10,111,-155],[6,91,-159]],[6.7,5.83,3.13,3.81,2.74,1.1],0x483621,true);
  root([[-16,151,-130],[-9,137,-136],[-2.55,132.45,-132],[4.21,131,-132],[10.4,123,-130],[13.97,96,-131]],[4.35,3.1,2.36,1.884,1.52,.39],0x61502d);
@@ -2707,6 +2747,7 @@ function createModel(T){
     if(i%2)for(let j of [3,4,5])blob(canopy,0x496332,...p[j],.356,.22,.359,.27,5,3,0x9eac45)
  }
  const last=pathEnd+1.99;
+ yield;
  box(seam,0x6d7357,0,rootY+.115,-last,10.04,.335,.32);
  for(let x=-4.4;x<4.5;x+=1.1)post(fence,0x827855,x,rootY+.115,-last,.051,.89);
  beam(fence,0x9a8962,[-4.86,rootY+.596,-last],[4.86,rootY+.596,-last],.042);
@@ -3132,8 +3173,12 @@ return createModel})();
 
 // East gate turning chamber. A and B use the same camera-world space but are
 // never rendered or queried as a combined city. Source shells are archived.
-export function createModel(T){
- const A=archivedCity(T),B=openedGallery(T),root=new T.Group(),pass=new T.Group();
+export function* createModel(T){
+ const A=yield* archivedCity(T);
+ yield;
+ const B=yield* openedGallery(T);
+ yield;
+ const root=new T.Group(),pass=new T.Group();
  const {abs,hypot,sin,cos,PI,min,max,atan2}=Math;
  const C=186.3,D=174,S=4.855,E=23,R=.27,W=1.6,V=139.65,drop=.875;
  const galleryP=([x,y,z])=>[D-x,y+drop,35-z];

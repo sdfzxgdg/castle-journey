@@ -122,8 +122,9 @@ export const mirror=`
    c=mix(c,vec3(.225,.307,.279),haze);
   }else c=mix(c,vec3(.41,.56,.51),1.-exp(-L*L*.0000085));
  }`
-export function ravine(scene,soil,plan){
+export function* ravine(scene,soil,plan){
  const niche=denRock(scene,soil,plan)
+ yield
  const gorge=ravine77(scene)
  const r=random(51476),b=batch(),wood=batch(),rows=[],shrubs=[],patches=new Map(),small=[]
  const shade=[0x445842,0x4e6240,0x304d3e,0x637839,0x37593b]
@@ -170,6 +171,7 @@ export function ravine(scene,soil,plan){
   }
  }
  // Split the eastern wall around a real traversable notch.
+ yield
  for(let side of [-1,1])for(let i=0;i<8;i++){
   let x=6404+sin(i*.51)*4+side*3,z=2917+side*(11+5.9*i)
   ledge(x,z,6.3+r()*1.28,7+9*r()+3*sin(.6*i),i*.23)
@@ -180,6 +182,7 @@ export function ravine(scene,soil,plan){
   const p=line.at(k),q=line.at(k+.12),d=max(.001,hypot(q.x-p.x,q.z-p.z))
   return [p.x+(q.z-p.z)*off/d,p.z-(q.x-p.x)*off/d]
  }
+ yield
  const trunks=[]
  function tree(x,z,H,R,dx,dz){
   const y=height(x,z)
@@ -213,12 +216,15 @@ export function ravine(scene,soil,plan){
   }
  }
  for(const a of [[6434,2903,30,2.1,8,4],[6441,2926,32,2.4,5,-10],[6461,2913,29,2.4,-7,1],[6424,2928,31,3.5,8,-7],[6392,2905,30,2,-5,3],[5981,2641,33,2.4,6,-2],[6009,2627,34,2,-12,6],[5978,2602,35,2.5,-9,-12],[5949.49,2602.47,37,3,-2,-8],[5950,2589,36,2.6,12,-9],[5989.63,2582.38,34,2.8,-10,-5],[5974.62,2582.31,29,1.7,-7,-5],[5943,2570,41,4,10,-4]])tree(...a)
+ yield
  for(let i=0;i<215;i++){
   let k=6+r()*(line.end-8),[x,z]=flank(k,(i%2?1:-1)*(2.6+6*r())),w=.17+.8*r()**2
   if(height(x,z)<waterY(x,z)||line.near({x,z}).offset<w+2||hypot(x-6064,z-2680)<33||animalLane(x,z)||k>line.end-122)continue
   ledge(x,z,w,.67*w,k,w>.55)
  }
+ yield
  for(let k=3;k<line.end-2;k+=.25){
+  if(k%40===0)yield
   const idx=floor(k/40)
   if(!patches.has(idx))patches.set(idx,[])
   const part=patches.get(idx)
@@ -233,15 +239,18 @@ export function ravine(scene,soil,plan){
    if(j===3&&wind>.81&&r()<.29)shrubs.push([x,y-.035,z,h*1.6,h*1.32,h*1.6,0x547738,r()*6])
   }
  }
+ yield
  for(const part of patches.values())if(part.length)small.push(field(scene,part))
  const rock=new T.MeshStandardMaterial({vertexColors:true,roughness:.91,side:T.DoubleSide})
  finishSurface(rock,'rock')
  const timber=finishSurface(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'bark')
+ yield
  const stone=b.attach(scene,rock,'林間岩隘・片理',true),boles=wood.attach(scene,timber,'風稜・斜生林',true)
  const leaf=scatter(scene,sprays('Hedge',1),rows,leaves(),'風稜・林冠')
  const bush=scatter(scene,sprays('Ivy',1),shrubs,leaves(),'林間岩隘・苔蕨')
  for(const o of [stone,boles,leaf])o.layers.enable(7)
  separateBeds(stone,93);const updateWood=stemBeds(boles,wood,94)
+ yield
  const ledges=gorge.finish()
  return (p,q)=>{
   niche(p)

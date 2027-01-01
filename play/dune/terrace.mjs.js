@@ -88,11 +88,12 @@ export function shoreFans97(roots,light){
   }
  }
 }
-export function terrace(scene,noise){
+export function* terraceStages(scene,noise){
  let state=80421
  const r=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
  const pick=a=>a[floor(r()*a.length)]
  const cave=new T.Group(),grove=new T.Group(),village=new T.Group()
+ cave.visible=grove.visible=village.visible=false
  scene.add(cave,grove,village)
  const lamps=[],canopies=[],beds97=[],rock=batch(),roots=batch(),light=batch(),sand=batch(),estate=batch()
  const stone=naturalMaterial(noise,'stone'),leaf=cuticle100(noise)
@@ -101,6 +102,7 @@ export function terrace(scene,noise){
  const glow=[0x4cccd2,0x93eded,0xfaf4ac]
  // Four naturally lit chambers share one continuous upper crust.
  for(const [index,[cx,cz,R]] of wells.entries()){
+ yield
   roof111(rock,index,[cx,cz,R])
   lamps.push(shaftLight(cave,cx,cz,R,index))
   for(let i=0;i<(index?10:27);i++){
@@ -111,11 +113,14 @@ export function terrace(scene,noise){
   }
  }
  shoreFans97(roots,light)
+ yield
  walls111(rock)
  // Keep the pre-existing positions of trees and motes. Their generator
  // previously consumed a draw for each vertex of the old slope walls.
  for(let i=0;i<21*(2*(86+78+22+18+6)+56+48);i++)r()
+ yield
  const windRock=escarpment(cave,noise),pour=sandfall(cave,noise,beds97)
+ yield
  sandBeds97(sand,beds97)
  // Branching, mineralised canopy. No duplicate trees on the driving strip.
  function ancient(x,z,H){
@@ -141,6 +146,7 @@ export function terrace(scene,noise){
   block(x,z,w*1.45,y-2,y+H)
  }
  for(let j=0;j<101;j++){
+  if(j%8===0)yield
   let x=3845+226*r(),z=1176+(j%2?1:-1)*(23+r()*46)
   if(gap(x,z)<55||hypot(x-3965,z-1147)<23||wells.some(([u,v,R])=>hypot(x-u,z-v)<R+3))continue
   const H=14+20*r()
@@ -148,6 +154,7 @@ export function terrace(scene,noise){
  }
  const woodCount=roots.idx.length,glintCount=light.idx.length
  for(let i=0;i<475;i++){
+  if(i%40===0)yield
   const x=3841+233*r(),z=1176+(i%2?1:-1)*(14+r()*52)
   if(gap(x,z)<32||hypot(x-3954,z-1159)<12)continue
   let h=.27+2.5*r()**2
@@ -159,6 +166,7 @@ export function terrace(scene,noise){
    if(j!==2)flush100(roots,light,x,y,z,u,v,h,j,colour)
   }
  }
+ yield
  const motes=new Float32Array(4100*3),beds=new Float32Array(motes.length/3)
  for(let i=0;i<motes.length;i+=3){
   let j=floor(r()*4),[x,z,R]=wells[j],a=r()*TAU,d=R*(.78+.21*r())
@@ -169,18 +177,23 @@ export function terrace(scene,noise){
  dustG.setAttribute('position',att)
  const fall=new T.Points(dustG,new T.PointsMaterial({color:0xfff4ca,size:.133,transparent:true,opacity:.49,depthWrite:false}))
  cave.add(fall)
+ yield
  const vault=rock.attach(cave,limestone(noise),'風蝕穹頂與岩拱')
  // At the forest's streaming boundary use every fourth radial band.
  // Keep every shared border, shaft throat and wall sample at full resolution.
+ yield
  const skyRock=batch(),nearRoof=vault.geometry
  for(const [index,w] of wells.entries())roof111(skyRock,index,w,6)
  walls111(skyRock)
  const farRoof=skyRock.geometry()
+ yield
  const ancientRoot=roots.attach(cave,leaf,'石化林'),lampsNear=light.attach(cave,bright,'晶果')
  sand.attach(cave,stone,'落砂')
 
  // Transition from wind-powered farms to spore towers across the dry stream.
+ yield
  const canopy=sporewood(grove,noise),niches=niches100(cave,leaf)
+ yield
  const rotors=[]
  for(const [u,v,h] of highMills){
   const x=millX+u,z=millZ+v,y=height(x,z)
@@ -217,8 +230,12 @@ export function terrace(scene,noise){
   blade.position.set(x,y+h-1,z+11);rotors.push(blade)
  }
  estate.attach(village,stone,'外谷・高地紡布風場',true)
+ yield
  const deep=hollow(cave,noise),strand=shoreline(cave,noise),glowBank=petrified(cave,grove,canopies)
- const move=procession(scene),flight=fliers(scene),fields=orchard(village,noise),yard=paddock(scene,noise)
+ const fields=orchard(village,noise)
+ yield
+ yield
+ const move=procession(scene),flight=fliers(scene),yard=paddock(scene,noise)
  return (dt,t,p,cam)=>{
   cave.visible=hypot(p.x-3960,p.z-1176)<3150
   grove.visible=hypot(p.x-4480,p.z-1260)<2200

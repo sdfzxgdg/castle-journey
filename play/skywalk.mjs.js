@@ -14,7 +14,7 @@ import {moonGarden} from './art/oldcity.mjs.js'
 import {patina} from './patina.mjs.js'
 // The private D8 city owns both its floor and its movement solver. The only
 // transition is the lift landing in the Moon-spring garden. No save IO here.
-import {createModel} from './assets/late/models/10/scape.mjs.js'
+import {createModel} from './assets/late/models/10/scape.mjs.js?v=137s5'
 import {createLaputaGardener,makeGardenerFlowers,PASS_SECONDS} from './assets/actors/laputa-gardener-r40/rig.mjs.js'
 const {sin,cos,atan2,hypot,min,max,abs,round,PI}=Math
 const dist=([x,y,z],[a,b,c])=>hypot(x-a,y-b,z-c)
@@ -31,8 +31,10 @@ export function enterCourts(scene,from=null){
  ward.enter(from)
  return ward
 }
-export function skywalk(T,island=null,world=null){
- const scene=new T.Scene(),city=createModel(T),walker=city.createWalk()
+export function* skywalk(T,island=null,world=null){
+ const city=yield* createModel(T)
+ yield
+ const scene=new T.Scene(),walker=city.createWalk()
  const origin=walker.start('stand').slice()
  scene.background=new T.Color(0xa3d9e1)
  scene.fog=new T.FogExp2(0xc8e2ea,.00165)
@@ -98,11 +100,13 @@ export function skywalk(T,island=null,world=null){
  const bed=new T.Group()
  bed.position.set(gx,gy,gz);bed.rotation.y=angle
  city.group.add(bed)
+ yield
  const gardener=createLaputaGardener(T,bed,{ground,flowerGround:ground})
  gardener.root.userData.subject104='機械守衛'
  castings(gardener)
  makeGardenerFlowers(T,bed,ground)
  const flock=rookery(T,gardener,bed,ground,PASS_SECONDS)
+ yield
  const newLeaves=moonGarden(city,walker,gx,gz,gy)
  newLeaves(origin)
  // Two ends of one mechanism. The upper aperture is set just behind
@@ -152,9 +156,12 @@ export function skywalk(T,island=null,world=null){
  const splice=fromPier.length
  fromPier.push(...top)
  let steps=fromLift
+ yield
  const drift=hangingGarden(T,city,walker,steps)
+ yield
  const chamber=astrolabe(city,walker)
  const rain=skyRain(city)
+ yield
  const memory=skyMemory110(city,chamber.plan)
  // The south slope meets the sky bridge before the memorial. Follow
  // the existing ring up to the stone, then retrace it on the way out.

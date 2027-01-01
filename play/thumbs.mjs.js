@@ -150,6 +150,7 @@ export function controls(canvas,env){
    add('Space','跳躍')
    if(state.canBoard||state.context||has('E')||tip.includes('回應'))add('E',state.canBoard?'登堡':state.actions>1?'互動':action||'互動',true)
   }else if(fish){
+   add('V','視角')
    if(!state.context&&has('N'))add('N','回聲')
    route108(state.toBow108?'回航':'引路',state.routeLock);add('X','下潛');add('Space','上浮');add('E',state.context?'互動':'回收',true)
   }else{

@@ -152,6 +152,84 @@ export function soundGarden(scene,noise){
  const pelagic=marine(upper),scatter=sunwater(root),palace=conservatory(root,noise)
  const sprats=coastalShoals(scene,time)
  const current=tideRun(root,mat,luminous,little),reefLife=livingReef(root),outer=outerReef(root,mat,noise)
+ const temp=new T.Object3D()
+ for(let i=0;i<little.count;i++){
+  let school=i%4,k=.24+r()*.51
+  swimmers.push([school*1.5+r()*.65,12+school*4+r()*4,-23-school*12+r()*6,k])
+ }
+ // Curved ray fins, with a travelling bend from shoulder to wingtip.
+ const big=[]
+ for(let j=0;j<3;j++){
+  const phase={value:0},ray=new T.Mesh(portrait('Manta'),flex(4,phase))
+  ray.userData.subject104='蝠魟'
+  ray.name='深海魟';root.add(ray);ray.scale.setScalar(j===0?1:.57)
+  let bank=1,sway=0,prior=-1
+  big.push((t,p)=>{
+   phase.value=t*(1.31+.091*j)+j*2.6+.27*sin(t*.73+j)
+   // Wing span is 20.6 m. The broad saddle beyond the arch is open
+   // between its crown (-98) and the two lantern piers (-46).
+   const a=-1.72+t*(.111+.004*j)+j*2.041,R=15.4+j*2.46
+   const x=R*cos(a),z=6.18*sin(a)-73.3,level=-19.2+j*3+1.93*cos(a*1.62)
+   const dx=p.x-X-x,dz=p.z-Z-z,dy=p.y-level,near=hypot(dx,dz)
+   const dt=clamp01(t-prior);prior=t
+   if(near>25||dt>.53)bank=dy>0&&level< -13.6?-1:1
+   const k=clamp01((27-near)/10)*clamp01((14-abs(dy))/6)
+   const desired=bank*k*k*(3-2*k)*7.3
+   sway+=(desired-sway)*(1-Math.exp(-4.1*dt))
+   ray.position.set(x,level+sway,z)
+   ray.rotation.set(.08*sin(a),Math.atan2(-R*sin(a),6.18*cos(a)),.13*cos(a)+.037*sway,'YXZ')
+   ray.visible=near<143&&p.y<23
+  })
+ }
+ return (t,p,camera,quality=true)=>{
+  swell(t,p);shoal.step(t,p,camera,quality)
+  flow.value=t
+  const x=p.x-X,z=p.z-Z
+  const range=hypot(x,z)
+  time.value=t;sprats(t,p,quality)
+  upper.visible=p.y<51&&range<365
+  if(upper.visible)pelagic(t,p,quality)
+  root.visible=p.y<1&&range<380
+  if(!root.visible)return
+  reefLife(p);outer(t,p,quality);current(t,p,quality);scatter(t,p,camera);palace(t)
+  // A pulse reaches successive rows, not the entire shoal at once.
+  // Displace around the school tangent before applying the normal
+  // hull and reef clearance. A turn away is followed by a slower return.
+  const age86=t-song.stamp,origin=song.origin
+  let answering=0
+  for(let i=0;i<swimmers.length;i++){
+   const [d,R,Y,w]=swimmers[i],a=d+t*(.32-.043*(i%4))
+   let dx=cos(a)*R,dz=sin(a)*R-16,dy=Y+1.6*sin(a*3)+.41*sin(i+.84*t)
+   let bank=0,roll=0
+   if(age86>0&&age86<4.6){
+    const sx=dx-origin.x,sz=dz-origin.z,distance=hypot(sx,dy-origin.y,sz)
+    const phase=(age86-distance/32-.015*(i%6))/2.25
+    if(phase>0&&phase<1&&distance<62){
+     const strength=clamp01((62-distance)/36),sign=Math.tanh((sx*cos(a)+sz*sin(a))*.33)
+     const crest=sin(phase*Math.PI)
+     const spread=sign*strength*crest*crest
+     dx+=cos(a)*spread*2.86;dz+=sin(a)*spread*2.86
+     bank=spread*cos(phase*Math.PI)*1.8
+     roll=.68*spread
+     answering++
+    }
+   }
+   const gap=hypot(dx-x,dy-p.y,dz-z),radius=clamp01((8-gap)/6),avoid=radius*radius*(3-2*radius)*1.91
+   temp.position.set(dx+(dx-x)*avoid,dy+(dy-p.y)*avoid+.65*sin(i)*avoid,dz+(dz-z)*avoid)
+   temp.rotation.set(.13*sin(i+t),-a+.21*sin(i+t*6.4)+bank,.13*cos(a)+roll)
+   temp.scale.set(w,w*(.79+.33*sin(i*.58)),w*(.99+.14*sin(i*4)));temp.updateMatrix();little.setMatrixAt(i,temp.matrix)
+  }
+  scene.userData.answer86=answering
+  silver(p,true,quality)
+  for(const f of big)f(t,p)
+ }
+}
+
+// The mountain lake has its own visibility and collision footprint. Flying
+// over it should never instantiate a distant underwater palace.
+export function mountainLake(scene,noise){
+ const mat=immersed(naturalMaterial(noise,'stone'),'ridge'),luminous=milkGlass()
+ const time={value:0},temp=new T.Object3D(),r=random(59102520)
  const pool=new T.Group(),roots=batch()
  pool.position.set(5910,176,2520);scene.add(pool)
  const koiCount=92,koi=shoals(pool,time,koiCount)
@@ -223,39 +301,7 @@ export function soundGarden(scene,noise){
   }
  }
  roots.attach(pool,mat,'湖底水草')
- const temp=new T.Object3D()
- for(let i=0;i<little.count;i++){
-  let school=i%4,k=.24+r()*.51
-  swimmers.push([school*1.5+r()*.65,12+school*4+r()*4,-23-school*12+r()*6,k])
- }
- // Curved ray fins, with a travelling bend from shoulder to wingtip.
- const big=[]
- for(let j=0;j<3;j++){
-  const phase={value:0},ray=new T.Mesh(portrait('Manta'),flex(4,phase))
-  ray.userData.subject104='蝠魟'
-  ray.name='深海魟';root.add(ray);ray.scale.setScalar(j===0?1:.57)
-  let bank=1,sway=0,prior=-1
-  big.push((t,p)=>{
-   phase.value=t*(1.31+.091*j)+j*2.6+.27*sin(t*.73+j)
-   // Wing span is 20.6 m. The broad saddle beyond the arch is open
-   // between its crown (-98) and the two lantern piers (-46).
-   const a=-1.72+t*(.111+.004*j)+j*2.041,R=15.4+j*2.46
-   const x=R*cos(a),z=6.18*sin(a)-73.3,level=-19.2+j*3+1.93*cos(a*1.62)
-   const dx=p.x-X-x,dz=p.z-Z-z,dy=p.y-level,near=hypot(dx,dz)
-   const dt=clamp01(t-prior);prior=t
-   if(near>25||dt>.53)bank=dy>0&&level< -13.6?-1:1
-   const k=clamp01((27-near)/10)*clamp01((14-abs(dy))/6)
-   const desired=bank*k*k*(3-2*k)*7.3
-   sway+=(desired-sway)*(1-Math.exp(-4.1*dt))
-   ray.position.set(x,level+sway,z)
-   ray.rotation.set(.08*sin(a),Math.atan2(-R*sin(a),6.18*cos(a)),.13*cos(a)+.037*sway,'YXZ')
-   ray.visible=near<143&&p.y<23
-  })
- }
- return (t,p,camera,quality=true)=>{
-  swell(t,p);shoal.step(t,p,camera,quality)
-  flow.value=t
-  const x=p.x-X,z=p.z-Z
+ return (t,p,camera)=>{
   pool.visible=hypot(p.x-5910,p.z-2520)<213&&p.y<185
   if(pool.visible){
    time.value=t
@@ -294,42 +340,5 @@ export function soundGarden(scene,noise){
    if(tintChanged)koi.instanceColor.needsUpdate=true
    if(written)koi.instanceMatrix.needsUpdate=true
   }
-  const range=hypot(x,z)
-  time.value=t;sprats(t,p,quality)
-  upper.visible=p.y<51&&range<365
-  if(upper.visible)pelagic(t,p,quality)
-  root.visible=p.y<1&&range<380
-  if(!root.visible)return
-  reefLife(p);outer(t,p,quality);current(t,p,quality);scatter(t,p,camera);palace(t)
-  // A pulse reaches successive rows, not the entire shoal at once.
-  // Displace around the school tangent before applying the normal
-  // hull and reef clearance. A turn away is followed by a slower return.
-  const age86=t-song.stamp,origin=song.origin
-  let answering=0
-  for(let i=0;i<swimmers.length;i++){
-   const [d,R,Y,w]=swimmers[i],a=d+t*(.32-.043*(i%4))
-   let dx=cos(a)*R,dz=sin(a)*R-16,dy=Y+1.6*sin(a*3)+.41*sin(i+.84*t)
-   let bank=0,roll=0
-   if(age86>0&&age86<4.6){
-    const sx=dx-origin.x,sz=dz-origin.z,distance=hypot(sx,dy-origin.y,sz)
-    const phase=(age86-distance/32-.015*(i%6))/2.25
-    if(phase>0&&phase<1&&distance<62){
-     const strength=clamp01((62-distance)/36),sign=Math.tanh((sx*cos(a)+sz*sin(a))*.33)
-     const crest=sin(phase*Math.PI)
-     const spread=sign*strength*crest*crest
-     dx+=cos(a)*spread*2.86;dz+=sin(a)*spread*2.86
-     bank=spread*cos(phase*Math.PI)*1.8
-     roll=.68*spread
-     answering++
-    }
-   }
-   const gap=hypot(dx-x,dy-p.y,dz-z),radius=clamp01((8-gap)/6),avoid=radius*radius*(3-2*radius)*1.91
-   temp.position.set(dx+(dx-x)*avoid,dy+(dy-p.y)*avoid+.65*sin(i)*avoid,dz+(dz-z)*avoid)
-   temp.rotation.set(.13*sin(i+t),-a+.21*sin(i+t*6.4)+bank,.13*cos(a)+roll)
-   temp.scale.set(w,w*(.79+.33*sin(i*.58)),w*(.99+.14*sin(i*4)));temp.updateMatrix();little.setMatrixAt(i,temp.matrix)
-  }
-  scene.userData.answer86=answering
-  silver(p,true,quality)
-  for(const f of big)f(t,p)
  }
 }

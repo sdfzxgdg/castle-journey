@@ -132,8 +132,16 @@ export function capeShrubs97(plants){
   plants.push([core?'Hedge':'Ivy',x,capeY(x,z)-.022,z,w,h,w*.87,core?0x436a39:greens[floor(shade*4)],yaw])
  }
 }
-export function mountCape(T,scene,block,stamp,tex,noise){
- const group=new T.Group();scene.add(group);group.name='汐見岬'
+// atlas and the renderer share this module's metre grid. Keep the
+// synchronous factory for cached entry points and non-mobile callers.
+export function mountCape(...args){
+ const steps=mountCapeStages(...args)
+ let next
+ do{next=steps.next()}while(!next.done)
+ return next.value
+}
+export function* mountCapeStages(T,scene,block,stamp,tex,noise){
+ const group=new T.Group();scene.add(group);group.visible=false;group.name='汐見岬'
  const plants=[],crags=[]
  const model=createModel(T,(a,b)=>capeY(X+b,Z-a)-13,true,capeShrubs97(plants))
  model.rotation.y=PI*.5;model.position.set(X,13,Z);group.add(model)
@@ -161,11 +169,13 @@ export function mountCape(T,scene,block,stamp,tex,noise){
   }
   finishSurface(m,'town')
  }
+ yield
  const kitchen=windwardKitchen(group,model),cuttings=roadCut(group,coastRoad,capeY)
  block(X-17.96,Z-.83,4.06,capeY(X-18,Z)-2,capeY(X-18,Z)+4.6)
  for(const [x,z] of [[-.491,-7.861],[2.175,-8.893],[8.711,2.41],[10.645,9.533]])block(X+z,Z-x,.25,37,46)
  const p=[],c=[],uv=[],indices=[[],[]],tone=new T.Color(),tint=new T.Color()
  for(let i=0;i<L;i++){
+  if(i%4096===0)yield
   const x=x0+i%W,z=z0+floor(i/W),y=Y[i],d=dist[i],g=hypot(y-Y[min(i+1,L-1)],y-Y[min(i+W,L-1)])
   const k=.45+.23*sin(x*.19+z*.11)+.13*sin(z*.32)+.13*cos(x*.55-z*.22)
   tone.set(0x356731).lerp(tint.set(0x9bb342),.22+.69*k)
@@ -179,6 +189,7 @@ export function mountCape(T,scene,block,stamp,tex,noise){
   const mu=1-ease(98,133,hypot(x-X,z-Z))
   c.push(tone.r,tone.g,tone.b,mu);p.push(x,y,z);uv.push(x/11200,1-z/7800)
  }
+ yield
  const edge=[]
  for(let i=0;i<W-1;i++)edge.push(i)
  for(let i=0;i<D-1;i++)edge.push(i*W+W-1)
@@ -194,6 +205,7 @@ export function mountCape(T,scene,block,stamp,tex,noise){
   for(let i=0;i<edge.length;i+=q){let j=(i+q)%edge.length;ix.push(edge[i],edge[j],L+i,edge[j],L+j,L+i)}
   indices[k]=new T.Uint32BufferAttribute(ix,1)
  }
+ yield
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('capeInk',new T.Float32BufferAttribute(c,4))
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices[0]);geo.computeVertexNormals()
@@ -260,6 +272,7 @@ export function mountCape(T,scene,block,stamp,tex,noise){
  }
  finishSurface(land,'soil')
  const hill=new T.Mesh(geo,land);hill.name='港灣迴旋坡';hill.receiveShadow=true;scene.add(hill)
+ yield
  const posts=[],flowers=[]
  const lines=[],colors=[]
  function line(a,b,w,h,col){
@@ -308,6 +321,7 @@ export function mountCape(T,scene,block,stamp,tex,noise){
  // trees and the hardstand. All stems are sampled at their exact footing.
  const grass=[]
  for(let j=0;j<11360;j++){
+  if(j%1536===0)yield
   const x=X+(rnd()-.5)*174,z=Z+(rnd()-.5)*155,i=round(x)-x0+W*(round(z)-z0)
   const y=capeY(x,z),k=hypot(x-X,z-Z)
   if(y<1.5||dist[i]<3.46||k<12.7||footLane(x,z)[0]<2.25||hypot(x-8250,z-4140)<17||abs(z-slip.z)<24&&abs(x-slip.x)<23)continue
@@ -329,8 +343,11 @@ export function mountCape(T,scene,block,stamp,tex,noise){
  neckWood52(plants,capeY,block,coastRoad)
  const stone=new T.MeshLambertMaterial({vertexColors:true,emissive:0x130f0b})
  finishSurface(stone,'rock')
+ yield
  const seaShelf=seaWindow52(group,stone,capeY,block,plants,coastRoad)
+ yield
  const rustle=plantation(group,plants),wood=capeWood52(group)
+ yield
  const beds=capeBeds52(group,capeY,block,crags,grass,flowers,stone,coastRoad)
  return (pos,t=0,quality=true)=>{
   const d=hypot(pos.x-X,pos.z-Z,pos.y-40)

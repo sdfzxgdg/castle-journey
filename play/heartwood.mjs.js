@@ -8,7 +8,7 @@ import {hollow,gap} from './paths.mjs.js'
 
 // The forest has three scales: crowns interlock overhead, old roots frame
 // the turns, ferns and fallen leaves describe the walkable ground.
-export function heartwood(scene,noise,soil,fieldView){
+export function* heartwood(scene,noise,soil,fieldView){
  const tips=[],stem=batch(),high=batch(),under=batch(),fine=batch(),stones=[],cover=[],leavesAbove=[]
  const r=random(100936)
  const family=[0x163f34,0x20583f,0x37582c,0x31623d,0x417438,0x627e31]
@@ -55,11 +55,13 @@ export function heartwood(scene,noise,soil,fieldView){
    }
   }
  }
+ yield
  for(let i=0;i<29;i++){
   const a=i*2.399,rim=1.02+.135*r(),x=x0+142*rim*cos(a),z=z0+101*rim*sin(a)
   old(x,z,38+19*r(),2.6+3*r(),-cos(a)*(22+39*r()),-sin(a)*(15+30*r()),true)
  }
  // Stagger the trunks so the shoreline opens up only beyond the last bend.
+ yield
  for(let [x,z,h,w,u,v] of [[5986,2646,39,3.5,10,-5],[6010,2641,41,3.6,-11,1],[5970.2,2620,37,3.2,13,-2],[5997,2607,26,2.4,-9,8],[5958,2610,43,4.6,10,-5],[5981,2586,35,3.5,-9,-8],[5957,2590.7,31,2.7,-5,-4],[6024,2660,36,3,1,2],[6022,2695,31,2,0,2],[6050,2644,48,4,3,-7],[6066,2714,40,2,8,0],[6044,2712,41,3,-7,-4]])old(x,z,h,w,u,v)
  for(let j=0;j<5;j++){
   const u=5964-j*1.6,v=2588+j*1.14,w=.65+j*.33,y=height(u,v)
@@ -74,6 +76,7 @@ export function heartwood(scene,noise,soil,fieldView){
   return [x,height(x,z),z]
  }
  // A broken earthen ribbon sampled on the collision surface.
+ yield
  for(let i=3;i<hollow.end-1;i+=.62){
   const width=i<58?2.86+.23*cos(i):1.04+.27*cos(i*.26)
   for(let j of [-1,1]){
@@ -92,8 +95,10 @@ export function heartwood(scene,noise,soil,fieldView){
   }
  }
  const green=naturalMaterial(noise,'leaf')
+ yield
  const far=high.attach(scene,green,'心湖・遠冠',true)
  const setEye=lakeBoughs(far,tips)
+ yield
  const enrich=floorLife(scene,noise,soil,stem,stones,cover,leavesAbove,fieldView)
  const mid=[under.attach(scene,green,'心湖・垂藤苔石',true)]
  const floor=fine.attach(scene,green,'心湖・蕨徑')

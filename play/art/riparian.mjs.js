@@ -92,7 +92,7 @@ function bedstraw(){
 }
 const localRock=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
 const freshLeaf=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
-export function riparian(scene,soil,plan){
+export function* riparian(scene,soil,plan){
  const wood=finishSurface(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'bark')
  const rock=finishSurface(localRock.clone(),'rock')
  const green=leaves()
@@ -109,6 +109,7 @@ export function riparian(scene,soil,plan){
   return o
  }
  for(const basin of bodies){
+  yield
   if(basin.channel)continue // orchard banks belong to the mill
   const r=random(banks.get(basin.x)??basin.x*807)
   const sacred=basin.x===5910,stream=basin.river,forest=sacred||stream
