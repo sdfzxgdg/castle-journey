@@ -1,4 +1,4 @@
-import {flightPrograms} from './forest-flight114.mjs.js'
+import {flightPrograms} from './forest-flight114.mjs.js?v=137s6'
 import {cloudShelf,shelfUniforms,shelfComposite} from './cloud-shelf52.mjs.js'
 import {fogShader87,airPass87} from './air-pass87.mjs.js'
 import {air85} from './weather85.mjs.js'
@@ -318,6 +318,7 @@ export function gallery(renderer,shelfData,phone=false,prepare=null){
   // Only the water mesh and active foam move to the second target. No repeat draw
   // of the opaque world and no water pass at altitude, indoors or below the near-surface zone.
   renderer.setRenderTarget(full)
+  if(phone&&ocean&&!plate&&!cabin&&!inside)world.userData.prepareFlight137?.(view)
   if(prepare&&!plate&&!cabin&&!inside&&!prepare())prepare=null
   // The near ocean is composited from its own colour and depth.
   // Non-depth-writing foam belongs on that surface, not the seabed.

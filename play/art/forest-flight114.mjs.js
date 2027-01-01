@@ -3,7 +3,7 @@
 // geometry, move the player, or reparent a single live scene object.
 import * as T from '../vendor/three.module.min.js'
 export function flightPrograms(renderer,world,view){
- const targets=new Set(['白砂峽口・侵蝕岩架','五管・爐煙','林間石窟・垂蕨','岩隘・石縫附生葉與苔團','斷岩・Granite13','fern','tuft','bush'])
+ const targets=new Set(['月泉門楣與升降台','升降口飛石','白砂峽口・侵蝕岩架','五管・爐煙','林間石窟・垂蕨','岩隘・石縫附生葉與苔團','斷岩・Granite13','fern','tuft','bush'])
  // A reverse look from the forest sees the coast across the bay. Include
  // the distinct sail, pennant and wing programs from those render passes.
  const reverse=new Set(['Hillside / port','Meadow into faded gate / real rooted shoulder','Landmark/Belfry','迎賓簾','紅豬海岬・海蝕','港灣迴旋坡','U 旗','風蝕銅甲・錯縫承重板','port92.reef.3','路旁・grass','紙燈暈'])

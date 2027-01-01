@@ -92,7 +92,7 @@ export function plants(a){
  }
  return {tree,crown,bamboo}
 }
-export function wildwood(T,a){
+export function* wildwood(T,a){
  const {add,line,beam,rock,group,rand,hit,h,pick}=a,{tree,crown}=plants(a)
  const ancient=a.ancient=gateway(group)
  const slope=(x,z)=>abs(x-trail(z))
@@ -100,15 +100,17 @@ export function wildwood(T,a){
  // An opening on the south bank. The giant roots close the canopy northward.
  const pass=(x,z,r)=>x< -6&&x> -113&&abs(z+63)<r
  const anchors=[[-23,-21,36],[21,-23,41],[-25,-47,45],[32,-51,38],[-39,-74,49],[22,-72,41],[-25,21,37],[25,20,36],[4,-133,53]]
- for(let [x,z,H] of anchors)tree(x,z,H,1,true)
+ for(let [x,z,H] of anchors){tree(x,z,H,1,true);yield}
  const occupied=anchors.slice()
  for(let i=0;i<610;i++){
+  if(i%12===0)yield
   let x=rand()*305-152,z=rand()*304-195
   if(pass(x,z,9)||x>-28&&x<1&&z<-57&&z>-84||hypot(x,z+43)>173||slope(x,z)<11||hypot(x,z)<29||pond(x,z)<32||abs(x-stream(z))<6||occupied.some(([u,v])=>hypot(u-x,v-z)<10.5))continue
   let H=21+rand()*21
   tree(x,z,H,1,false,hypot(x,z+41)<85);occupied.push([x,z])
  }
  for(let i=0;i<555;i++){
+  if(i%80===0)yield
   let z=27-rand()*169,x=rand()*141-70
   if(pass(x,z,5.7)||x>-22&&x<2&&z<-60&&z>-75||hypot(x,z)<15||slope(x,z)<5.8||pond(x,z)<25||abs(x-stream(z))<4)continue
   const s=.43+2.6*rand(),d=slope(x,z)
@@ -136,6 +138,7 @@ export function wildwood(T,a){
  hit(trail(-55),-55,5,11,5.1)
  // Ferns grow on the shaded banks, with patches of clover and drifting gold pollen.
  for(let i=0;i<2640;i++){
+  if(i%280===0)yield
   let z=19-rand()*149,x=trail(z)+(rand()>.5?1:-1)*(.81+rand()**1.35*35),y=h(x,z)
   if(pass(x,z,1.65)||x>-22&&x<-3&&z<-64&&z>-70&&i%3!==1||hypot(x,z)<11||pond(x,z)<22||abs(x-stream(z))<3||slope(x,z)<1.5)continue
   let r=.22+rand()*.68
@@ -175,6 +178,7 @@ export function wildwood(T,a){
  dust.setAttribute('position',new T.Float32BufferAttribute(ds,3))
  const motes=new T.Points(dust,new T.PointsMaterial({color:0xffefa4,size:.031,transparent:true,opacity:.71,depthWrite:false}))
  group.add(motes)
+ yield
  const detail=ancient.finish()
  return (t,p,weight)=>{
   detail(p)

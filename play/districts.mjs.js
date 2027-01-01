@@ -2,20 +2,48 @@ import {satoyama} from './valley.mjs.js'
 import {harborSet} from './atelier.mjs.js'
 import {districts} from './landscape.mjs.js'
 import {atelier,materials} from './craft.mjs.js'
-import {wildwood} from './woodland.mjs.js'
+import {wildwood} from './woodland.mjs.js?v=137s6'
 import {village} from './hamlet.mjs.js'
 import {seaport} from './port.mjs.js'
-export function makeDistricts(T,scene,stamp,tex,ao,available=null){
+export function makeDistricts(T,scene,stamp,tex,ao,available=null,stages=null,prime=null){
  const {kit,time}=materials(T,tex)
  let forest,countryside,drawHarbor
  const switchers=[]
  function open(i){
   const [x,z]=districts[i],zone=atelier(T,scene,kit,x,z,37+i*713,ao,i)
   if(i===0)village(T,zone)
-  if(i===1)forest=wildwood(T,zone)
+  if(i===1){
+   const build=wildwood(T,zone)
+   let part
+   do{part=build.next()}while(!part.done)
+   forest=part.value
+  }
   if(i===2)seaport(T,zone)
   return zone
  }
+ // The entrance contains thousands of generated branches. Keep the group
+ // off screen until its instance buffers and collision rows are complete.
+ // A single representative uses the same geometry, per-instance colours
+ // and material keys as the real grove. No buffers are uploaded by compile.
+ let readyForFlight=false
+ function prepareForest(){
+  readyForFlight=true
+  for(const name of ['round','timber','limb','rock','bark','shade','fern','tuft']){
+   const {g,mat,wood,meadow}=kit[name]
+   const sample=new T.InstancedMesh(wood||g,wood?meadow:mat,1)
+   sample.instanceColor=new T.InstancedBufferAttribute(new Float32Array(3),3)
+   sample.name=name
+   prime(sample)
+  }
+ }
+ const grow=stages?.(function*(){
+  const [x,z]=districts[1],zone=atelier(T,scene,kit,x,z,750,ao,1)
+  zone.group.visible=false
+  forest=yield* wildwood(T,zone)
+  const draw=zone.finish()
+  prime(zone.group)
+  return draw
+ })
  if(!available){
   const zones=districts.map((_,i)=>open(i))
   countryside=satoyama(T,scene,ao);drawHarbor=harborSet(T,scene)
@@ -23,8 +51,15 @@ export function makeDistricts(T,scene,stamp,tex,ao,available=null){
  }
  return (dt,t,p,camera,quality,fog,fill,sun,underwater)=>{
   time.value=t
+  if(grow&&!readyForFlight&&Math.hypot(p.x-6450,p.z-2936)<2260)prepareForest()
   if(available)for(let i=0;i<districts.length;i++){
    if(switchers[i]||!available(i,p))continue
+   if(i===1&&grow){
+    const d=Math.hypot(p.x-6450,p.z-2936)
+    switchers[i]=grow(d<330&&p.y<226)
+    if(switchers[i])ao.tex.needsUpdate=true
+    continue
+   }
    const zone=open(i)
    if(i===0)countryside=satoyama(T,scene,ao)
    if(i===2)drawHarbor=harborSet(T,scene)

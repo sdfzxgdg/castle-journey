@@ -29,7 +29,7 @@ import {terraceStages} from './dune/terrace.mjs.js?v=137s5'
 import {windFields,valleyGL,rapidsGL} from './dune/plots.mjs.js'
 import {desertShader} from './dune/basin.mjs.js'
 import {keepHarbour} from './inlets.mjs.js'
-import {southCoast} from './south.mjs.js'
+import {southCoast,streamCoast} from './south.mjs.js?v=137s6'
 import {saltRoad} from './saltroad.mjs.js'
 import {surveyBits} from './scatter.mjs.js'
 import {soundGarden,mountainLake} from './soundings.mjs.js?v=137s5'
@@ -68,7 +68,7 @@ import {underlight} from './shade.mjs.js'
 import {heartwood} from './heartwood.mjs.js?v=137s5'
 import {keepTrail} from './landings.mjs.js'
 import {managed,biomeColor} from './landscape.mjs.js'
-import {makeDistricts} from './districts.mjs.js?v=137s2'
+import {makeDistricts} from './districts.mjs.js?v=137s6'
 import {patina} from './patina.mjs.js'
 import * as cape137 from './cape.mjs.js'
 import {withCapeCut,mountCape,capeGrove} from './cape.mjs.js'
@@ -117,7 +117,24 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
   }
  }
  const range137=(p,x,z)=>hypot(p.x-x,p.z-z)
- const forest137=p=>range137(p,6010,2710)<1450
+ const forest137=p=>range137(p,6010,2710)<1700
+ // The original flight precompile runs on the title. Mobile districts
+ // do not exist there. Queue only variants observed on a reverse look.
+ const queued=new Set(),warm=[]
+ const signatures=new Set(['fern','tuft','rock','round','timber','limb','bush','shade','bark','零葉','古杉與拱根','根瘤・苔毯',
+  '白砂峽口・侵蝕岩架','林間石窟・垂蕨','岩隘・石縫附生葉與苔團','港灣迴旋坡','U 旗',
+  '林間石窟・傾斜的岩棚','林間岩隘・片理','林間岩隘・片理・濕溪露頭','心湖・遠冠','汐見岬・海棚與黃屋石垣'])
+ function prime(root){
+  if(!touch)return
+  root.traverse(o=>{
+   if(!o.material||o.children.length||!(signatures.has(o.name)||o.isPoints&&o.geometry.attributes.position.count===4100))return
+   const key=o.name+' '+o.material.uuid+' '+!!o.isInstancedMesh
+   if(!queued.has(key)){queued.add(key);warm.push(o)}
+  })
+ }
+ if(touch)scene.userData.prepareFlight137=view=>{
+  if(warm.length)renderer.compile(warm.shift(),view,scene)
+ }
  state=41284
  const shelfBlue=new T.Color(0x237d87),deepBlue=new T.Color(0x103452),jade=new T.Color(0x166177),coralTint=new T.Color(0xf4a288)
  const dustGold=new T.Color(0xf4c58e),paleSoil=new T.Color(0xdeaa7f)
@@ -408,8 +425,7 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
  const sunBreaks=shafts(scene,dir,nTex)
  const rock=escarpments(scene,nTex,soil,grove.grow)
  const villages=settlements(scene,nTex,soil,grove.grow)
- const coastal=district137(()=>southCoast(scene,nTex,soil),
-  p=>(p.x>2750&&p.z>3730)||p.x>6850,0,soil.tex)
+ const coastal=touch?streamCoast(scene,nTex,soil,pins,stages137):southCoast(scene,nTex,soil)
  const northCoast=northernCliffs(scene,nTex,soil,grove.grow)
  const copses77=woodlots77()
  trees(grove.grow,copses77.record)
@@ -438,6 +454,7 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
     draw=run(!touch||(distance<1210&&p.y<226))
     if(!draw)return
     soil.tex.needsUpdate=true
+    prime(group)
     group.visible=first=true
    }
    if(first||refresh)draw(p,quality)
@@ -459,6 +476,7 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
    const d=range137(p,8254,4180)
    if(touch&&d>=2840)return
    showCape=coast137(!touch||d<1910)
+   if(showCape)prime(scene)
   }
   showCape?.(p,t,quality)
  }
@@ -483,7 +501,7 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
   }
  }
  const available=(i,p)=>i===1?forest137(p):ports137[i].ready
- const local=makeDistricts(T,scene,stamp,nTex,ao,files?available:null)
+ const local=makeDistricts(T,scene,stamp,nTex,ao,files?available:null,touch?stages137:null,prime)
  const plantedFrom=scene.children.length,windbreak=detailedStands(8)
  const meadowAir=new T.Color(0xb0c8d1),ridges52=timberline(scene,soil)
  const farms52=crofts(scene,soil),sheds52=works(scene,soil),hedges52=grazeland(scene,soil)
@@ -510,7 +528,10 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
    spent137=false
    if(!windArt){
     const edge=min(range137(p,3960,1176)-3150,range137(p,5480,1550)-2300)
-    if(!touch||edge<420)windArt=desert137(!touch||edge< -840)
+    if(!touch||edge<420){
+     windArt=desert137(!touch||edge< -840)
+     if(windArt)prime(scene)
+    }
    }
    windArt?.(dt,t,p,camera)
    let underwater=camera.position.y<waterY(camera.position.x,camera.position.z)-.04
