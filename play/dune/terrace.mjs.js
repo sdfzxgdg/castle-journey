@@ -5,7 +5,7 @@ import {height,block} from '../atlas.mjs.js'
 import {roof111,walls111} from './well-strata111.mjs.js'
 import {shell,wells,inside,gap,step,spring} from './basin.mjs.js'
 import {highMills,X as millX,Z as millZ} from './village-plan.mjs.js'
-import {orchard} from './orchard.mjs.js'
+import {orchard} from './orchard.mjs.js?v=137s7'
 import {fliers} from '../inhabitants/fliers.mjs.js'
 import {petrified} from '../art/sporebank.mjs.js'
 import {escarpment,sandfall,shaftLight} from './escarpment.mjs.js'
@@ -15,7 +15,7 @@ import {shoreline} from './strand.mjs.js'
 import {paddock} from './paddock.mjs.js'
 import {cuticle100,flush100} from './fruiting100.mjs.js'
 import {niches100} from './niches100.mjs.js'
-import {sporewood} from './sporewood.mjs.js'
+import {sporewood} from './sporewood.mjs.js?v=137s7'
 import {procession} from './tide.mjs.js'
 const {abs,sin,cos,PI,hypot,min,max,floor}=Math,TAU=PI*2
 // The old lens-shaped deposits sat on a single point. On the far bank
@@ -88,14 +88,64 @@ export function shoreFans97(roots,light){
   }
  }
 }
-export function* terraceStages(scene,noise){
+// Windmills are visible from the forest long before the cave can be seen.
+// Give the distant farm its own stage, independent of the underground district.
+export function* millStages(scene,noise){
+ const village=new T.Group(),estate=batch(),stone=naturalMaterial(noise,'stone')
+ village.visible=false;scene.add(village)
+ const rotors=[]
+ for(const [u,v,h] of highMills){
+  yield
+  const x=millX+u,z=millZ+v,y=height(x,z)
+  estate.beam([x,y-9,z],[x,y+h,z],12,0xc3955d,13,5)
+  for(let j=0;j<5;j++)estate.beam([x,y+h*.2*j,z],[x,y+h*.2*j+1.04,z],11.2-j*1.29,j===4?0x534136:0xebd39c,13)
+  estate.beam([x,y+h,z],[x,y+h+8,z],6,0x476964,14,.7)
+  estate.beam([x,y+h-1,z],[x,y+h-1,z+11],1.28,0x694629,10)
+  block(x,z,11,y-9,y+h+7)
+  // Deep window reveals, a timber maintenance gallery and its projecting
+  // braces describe the scale of a mill even when the sails face away.
+  for(let j=0;j<14;j++){
+   const a=TAU*j/14,at=(d,v)=>[x+d*sin(a),y+v,z+d*cos(a)]
+   estate.box(...at(6.85,h*.76),3.32,.54,2.48,0x6b4227,a)
+   estate.beam(at(6.52,h*.61),at(7.65,h*.76),.21,0x714026,5)
+   estate.beam(at(7.92,h*.76),at(7.92,h*.76+1.61),.102,0x513128,5)
+   estate.box(...at(7.92,h*.76+1.5),3.7,.17,.17,0xc18c52,a)
+   if(j%2===0){
+    estate.box(...at(6.05,h*.864),1.23,2.88,.84,0x352b28,a)
+    estate.box(...at(6.42,h*.864-1.39),1.91,.24,.67,0xe2c9a1,a)
+   }
+  }
+  const b=batch(),R=h*.55
+  for(let k=0;k<5;k++){
+   const a=TAU*k/5,q=(d,w)=>[d*cos(a)-w*sin(a),d*sin(a)+w*cos(a),0]
+   b.beam(q(0,0),q(R,0),.37,0x694329,5,.23)
+   for(let j=0;j<6;j++){
+    const d=3+(R-3)*j/6,e=3+(R-3)*(j+1)/6
+    const cloth=(u,w)=>{const v=q(u,u*w*.268);v[2]=-.085*u*sin(PI*w);return v}
+    for(let n=0;n<3;n++)b.quad(cloth(d,n/3),cloth(d,(n+1)/3),cloth(e,(n+1)/3),cloth(e,n/3),j===5?0xb9512a:n===0?0xf6d397:0xffefbf)
+   }
+   for(let j=0;j<7;j++){let d=3+(R-3)*j/6;b.beam(q(d,0),q(d,d*.27),.093,0x865b41,4)}
+  }
+  const blade=b.attach(village,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'紡布風車')
+  blade.position.set(x,y+h-1,z+11);rotors.push(blade)
+ }
+ estate.attach(village,stone,'外谷・高地紡布風場',true)
+ yield
+ const fields=yield* orchard(village,noise)
+ return (t,p)=>{
+  village.visible=hypot(p.x-5480,p.z-1550)<2300
+  if(village.visible)rotors.forEach((o,i)=>o.rotation.z=t*(.37+.041*i)+i*.55+.155*sin(.59*t-i*.63))
+  fields(p,t)
+ }
+}
+export function* terraceStages(scene,noise,allocate=()=>true){
  let state=80421
  const r=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
  const pick=a=>a[floor(r()*a.length)]
- const cave=new T.Group(),grove=new T.Group(),village=new T.Group()
- cave.visible=grove.visible=village.visible=false
- scene.add(cave,grove,village)
- const lamps=[],canopies=[],beds97=[],rock=batch(),roots=batch(),light=batch(),sand=batch(),estate=batch()
+ const cave=new T.Group(),grove=new T.Group()
+ cave.visible=grove.visible=false
+ scene.add(cave,grove)
+ const lamps=[],canopies=[],beds97=[],rock=batch(),roots=batch(),light=batch(),sand=batch()
  const stone=naturalMaterial(noise,'stone'),leaf=cuticle100(noise)
  const bright=sporeGlass()
  const cool=[0x284959,0x285057,0x476163,0x62797a]
@@ -119,7 +169,9 @@ export function* terraceStages(scene,noise){
  // previously consumed a draw for each vertex of the old slope walls.
  for(let i=0;i<21*(2*(86+78+22+18+6)+56+48);i++)r()
  yield
- const windRock=escarpment(cave,noise),pour=sandfall(cave,noise,beds97)
+ const windRock=escarpment(cave,noise)
+ yield
+ const pour=sandfall(cave,noise,beds97)
  yield
  sandBeds97(sand,beds97)
  // Branching, mineralised canopy. No duplicate trees on the driving strip.
@@ -187,61 +239,31 @@ export function* terraceStages(scene,noise){
  walls111(skyRock)
  const farRoof=skyRock.geometry()
  yield
- const ancientRoot=roots.attach(cave,leaf,'石化林'),lampsNear=light.attach(cave,bright,'晶果')
+ const ancientRoot=roots.attach(cave,leaf,'石化林')
+ yield
+ const lampsNear=light.attach(cave,bright,'晶果')
  sand.attach(cave,stone,'落砂')
 
  // Transition from wind-powered farms to spore towers across the dry stream.
  yield
- const canopy=sporewood(grove,noise),niches=niches100(cave,leaf)
+ const canopy=yield* sporewood(grove,noise)
  yield
- const rotors=[]
- for(const [u,v,h] of highMills){
-  const x=millX+u,z=millZ+v,y=height(x,z)
-  estate.beam([x,y-9,z],[x,y+h,z],12,0xc3955d,13,5)
-  for(let j=0;j<5;j++)estate.beam([x,y+h*.2*j,z],[x,y+h*.2*j+1.04,z],11.2-j*1.29,j===4?0x534136:0xebd39c,13)
-  estate.beam([x,y+h,z],[x,y+h+8,z],6,0x476964,14,.7)
-  estate.beam([x,y+h-1,z],[x,y+h-1,z+11],1.28,0x694629,10)
-  block(x,z,11,y-9,y+h+7)
-  // Deep window reveals, a timber maintenance gallery and its projecting
-  // braces describe the scale of a mill even when the sails face away.
-  for(let j=0;j<14;j++){
-   const a=TAU*j/14,at=(d,v)=>[x+d*sin(a),y+v,z+d*cos(a)]
-   estate.box(...at(6.85,h*.76),3.32,.54,2.48,0x6b4227,a)
-   estate.beam(at(6.52,h*.61),at(7.65,h*.76),.21,0x714026,5)
-   estate.beam(at(7.92,h*.76),at(7.92,h*.76+1.61),.102,0x513128,5)
-   estate.box(...at(7.92,h*.76+1.5),3.7,.17,.17,0xc18c52,a)
-   if(j%2===0){
-    estate.box(...at(6.05,h*.864),1.23,2.88,.84,0x352b28,a)
-    estate.box(...at(6.42,h*.864-1.39),1.91,.24,.67,0xe2c9a1,a)
-   }
-  }
-  const b=batch(),R=h*.55
-  for(let k=0;k<5;k++){
-   const a=TAU*k/5,q=(d,w)=>[d*cos(a)-w*sin(a),d*sin(a)+w*cos(a),0]
-   b.beam(q(0,0),q(R,0),.37,0x694329,5,.23)
-   for(let j=0;j<6;j++){
-    const d=3+(R-3)*j/6,e=3+(R-3)*(j+1)/6
-    const cloth=(u,w)=>{const v=q(u,u*w*.268);v[2]=-.085*u*sin(PI*w);return v}
-    for(let n=0;n<3;n++)b.quad(cloth(d,n/3),cloth(d,(n+1)/3),cloth(e,(n+1)/3),cloth(e,n/3),j===5?0xb9512a:n===0?0xf6d397:0xffefbf)
-   }
-   for(let j=0;j<7;j++){let d=3+(R-3)*j/6;b.beam(q(d,0),q(d,d*.27),.093,0x865b41,4)}
-  }
-  const blade=b.attach(village,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'紡布風車')
-  blade.position.set(x,y+h-1,z+11);rotors.push(blade)
- }
- estate.attach(village,stone,'外谷・高地紡布風場',true)
- yield
- const deep=hollow(cave,noise),strand=shoreline(cave,noise),glowBank=petrified(cave,grove,canopies)
- const fields=orchard(village,noise)
- yield
- yield
- const move=procession(scene),flight=fliers(scene),yard=paddock(scene,noise)
+ // Hidden actors and underground flora have much shorter sight ranges
+ // than the outer rock silhouette. Build once, ahead of their own horizon.
+ let deep,niches,glowBank,move,flight,yard
+ const strand=shoreline(cave,noise)
  return (dt,t,p,cam)=>{
   cave.visible=hypot(p.x-3960,p.z-1176)<3150
   grove.visible=hypot(p.x-4480,p.z-1260)<2200
-  village.visible=hypot(p.x-5480,p.z-1550)<2300
+  const well=hypot(p.x-3960,p.z-1176),farm=hypot(p.x-5511,p.z-1527)
+  if(!yard&&allocate(farm,440))yard=paddock(scene,noise)
+  if(!flight&&allocate(min(farm-205,hypot(p.x-4144,p.z-1144)-243,
+     hypot(max(4120-p.x,p.x-4910,0),max(p.z-1850,0))),0))flight=fliers(scene)
+  if(!move&&allocate(hypot(p.x-3480,p.z-1120),1840))move=procession(scene)
+  if(!deep&&allocate(well,490))deep=hollow(cave,noise)
+  if(!niches&&allocate(well,930))niches=niches100(cave,leaf)
+  if(!glowBank&&allocate(min(hypot(p.x-4430,p.z-1176)-744,well-930-max(0,p.y-200)*1.24),0))glowBank=petrified(cave,grove,canopies)
   if(grove.visible)canopy(p,t)
-  if(village.visible)rotors.forEach((o,i)=>o.rotation.z=t*(.37+.041*i)+i*.55+.155*sin(.59*t-i*.63))
   if(cave.visible){
    const distance=hypot(p.x-3960,p.z-1176)
    vault.geometry=distance>(vault.geometry===farRoof?1670:1800)?farRoof:nearRoof
@@ -251,7 +273,7 @@ export function* terraceStages(scene,noise){
    const close=hypot(p.x-3960,p.z-1176,p.y-115)<391
    ancientRoot.geometry.setDrawRange(0,close?Infinity:woodCount)
    lampsNear.geometry.setDrawRange(0,close?Infinity:glintCount)
-   deep(p,t);strand(p);windRock(p,t);pour(p,t);niches(dt,t,p,cam)
+   deep?.(p,t);strand(p);windRock(p,t);pour(p,t);niches?.(dt,t,p,cam)
    for(const shade of lamps)shade(p)
   }
   if(inside(p.x,p.z)&&p.y<242){
@@ -261,6 +283,6 @@ export function* terraceStages(scene,noise){
    }
    att.needsUpdate=true
   }
-  glowBank(p,t);fields(p,t);yard(dt,t,p);flight(dt,t,p);move(dt,t,p,cam)
+  glowBank?.(p,t);yard?.(dt,t,p);flight?.(dt,t,p);move?.(dt,t,p,cam)
  }
 }

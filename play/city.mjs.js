@@ -180,22 +180,30 @@ function plaster(T){
  }
  return mat
 }
-export function buildCity(T,scene,lazy=false){
+export function buildCity(T,scene,lazy=false,stages){
  const plan=streetPlan()
- if(!lazy)return construct(T,scene,plan)
+ if(!lazy||!stages){
+  const job=construct(T,scene,plan)
+  let part
+  do{part=job.next()}while(!part.done)
+  return part.value
+ }
  const map=paved(T,plan)
+ const build=stages(()=>construct(T,scene,plan,map))
  let built
  return {map,update(p,quality){
   if(!built){
-   if(hypot(p.x-X,p.z-Z)>2220)return
-   built=construct(T,scene,plan,map)
+   const distance=hypot(p.x-X,p.z-Z)
+   if(distance>(quality?3120:2490))return
+   built=build(distance<940)
+   if(!built)return
   }
   built.update(p,quality)
  }}
 }
-function construct(T,scene,plan,atlas){
+function* construct(T,scene,plan,atlas){
  const group=new T.Group(),mat=plaster(T)
- group.position.set(X,0,Z);scene.add(group)
+ group.position.set(X,0,Z);group.visible=false;scene.add(group)
  const buckets=new Map(),color=new T.Color()
  let bucket,turn
  function start(x,z,a=0){
@@ -231,7 +239,9 @@ function construct(T,scene,plan,atlas){
   const ring=(b,k)=>Array.from({length:N},(_,i)=>turn(x+k*cos(i*2*PI/N),b,z+k*sin(i*2*PI/N)))
   strip(ring(y,r),ring(y+h,R),col,kind,1,1,y,h/3.4)
  }
+ let batch=0
  for(const plot of plan.plots){
+  if(++batch%14===0)yield
   const {x,z,w,d,n,low,angle,r,t,f,side,old,quay,mews,level,quarter}=plot
   start(x,z,angle)
   const {wall,roof,form}=quarter
@@ -271,13 +281,19 @@ function construct(T,scene,plan,atlas){
   parcel(X+x,Z+z,25,19,y-7,y+16,.17)
   for(const dx of k==='bell'?[-8,8]:[0])block(x+X+dx,Z+z+3,k==='dome'?10:5,y+14,y+(k==='spire'?58:k==='dome'?38:k==='cape'?39:48))
  }
+ yield
  const vaults=seaSteps(T,group,{face,start,ground})
  const yard=(x,z)=>max(ground(x,z),upperWalk(X+x,Z+z,height)??-Infinity)
+ yield
  const slopes=shelterGarden(T,group,plan,yard)
+ yield
  const south=gardens52(group,ground,(x,z,a)=>{start(x,z,a);return {turn,face}})
+ yield
  const belfry=terraceGarden92(plan,ground,group,start,face)
  const steps=(x,y,z,quality)=>{south(x,y,z,quality);belfry(x,y,z,quality)}
+ yield
  const waterWalk=seafront(T,group,{face,start},mat.userData.time)
+ yield
  const garden=portCanopy(T,group,plan.trees,yard)
  const crowns=group.userData.berthCrowns=[]
  for(const [x,z,h,k] of plan.trees){
@@ -292,11 +308,13 @@ function construct(T,scene,plan,atlas){
  }
  const chunks=[]
  for(const {p,c,uv,ix} of buckets.values()){
+  if(++batch%3===0)yield
   const g=new T.BufferGeometry()
   for(const [name,list,stride] of [['position',p,3],['color',c,3],['windowBay',uv,4]])g.setAttribute(name,new T.Float32BufferAttribute(list,stride))
   g.setIndex(ix);g.computeVertexNormals();g.computeBoundingSphere()
   const m=new T.Mesh(g,mat);m.name='Hillside / port';m.receiveShadow=true;group.add(m);chunks.push(m)
  }
+ yield
  const openings=wardOpenings77(T,group,plan.plots,ground)
  group.userData.hillside=plan.plots.length
  return {map:atlas||paved(T,plan),update(p,quality){

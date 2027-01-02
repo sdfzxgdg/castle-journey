@@ -136,9 +136,12 @@ export function scatter(parent,geo,rows,mat,title,shadows=true){
  if(!geo||!rows.length)return
  const unit=new T.InstancedMesh(geo,mat,rows.length)
  for(let i=0;i<rows.length;i++){
-  const [x,y,z,w,h,d,tint,yaw=0,pitch=0,roll=0]=rows[i]
-  tmp.position.set(x,y,z);tmp.scale.set(w,h,d);tmp.rotation.set(pitch,yaw,roll,'YXZ')
-  tmp.updateMatrix();unit.setMatrixAt(i,tmp.matrix);unit.setColorAt(i,color.set(tint))
+  // Indexed rows share position, size and colour. Optional rotation
+  // columns need no iterator or temporary tuple in this hot instancing loop.
+  const row=rows[i]
+  tmp.position.set(row[0],row[1],row[2]);tmp.scale.set(row[3],row[4],row[5])
+  tmp.rotation.set(row[8]??0,row[7]??0,row[9]??0,'YXZ')
+  tmp.updateMatrix();unit.setMatrixAt(i,tmp.matrix);unit.setColorAt(i,color.set(row[6]))
  }
  unit.name=title;unit.castShadow=shadows;unit.receiveShadow=true
  unit.computeBoundingSphere();parent.add(unit);return unit

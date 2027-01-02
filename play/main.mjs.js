@@ -44,7 +44,7 @@ import {wheelhouse} from './wheelhouse.mjs.js?v=137s4'
 import {loadSpray} from './art/foam.mjs.js'
 import {loadScenery} from './art/specimens.mjs.js'
 import {loadCharts} from './art/weathering.mjs.js'
-import {gallery} from './art/finish.mjs.js?v=137s6'
+import {gallery} from './art/finish.mjs.js?v=137s7'
 import {song,sing} from './echo-sea.mjs.js'
 import {gearbox,stairPlayer,movie} from './transfer.mjs.js'
 import {contacts43} from './contact-fx.mjs.js'
@@ -102,7 +102,7 @@ import {inArch} from './nooks.mjs.js'
 import * as T from './vendor/three.module.min.js'
 import {castleAudio} from './src/castle-audio.mjs.js'
 import {init,support,walkSupport,bootSupport,height,waterY,collision,clamp,deck,skyX,skyZ} from './atlas.mjs.js'
-import {buildWorld} from './world.mjs.js?v=137s6'
+import {buildWorld} from './world.mjs.js?v=137s7'
 import {pins} from './routes.mjs.js'
 import {pilotKit} from './kit.mjs.js'
 const $=id=>document.getElementById(id),V=(...a)=>new T.Vector3(...a)
@@ -119,7 +119,7 @@ renderer.shadowMap.type=T.PCFShadowMap
 import {glass90} from './mist90.mjs.js'
 const canvas=renderer.domElement;document.body.prepend(canvas)
 const updateGlass=glass90(canvas)
-const drawGallery=gallery(renderer,shelf52,mobile137,mobile137?prepareCabin137:null),studio77=darkroom77(renderer,drawGallery)
+const drawGallery=gallery(renderer,shelf52,mobile137,prepareCabin137),studio77=darkroom77(renderer,drawGallery)
 const saveStore=travelStore(),known=new Set(),way=compass(i=>known.add(i))
 const prefs=normalizePrefs(await Promise.race([
  shelf('prefs').catch(()=>null),new Promise(resolve=>setTimeout(()=>resolve(null),3000))
@@ -3881,11 +3881,12 @@ function prepareCabin137(){
     cruise||onTrail||performance.now()-lastLook137<250))return true
  if(!bridge.prepare())return true
  if(!cabinQueue137){
-  const reps=new Map(),stage=new T.Scene()
+  const reps=new Map(),meshes=new Map(),stage=new T.Scene()
   function collect(o){
    if(o.isLight){stage.add(o.clone());return}
    const m=o.material
    if(!o.isMesh||!m||Array.isArray(m)||o.isInstancedMesh||o.isSkinnedMesh)return
+   if(!meshes.has(o.geometry))meshes.set(o.geometry,o)
    const key=[m.type,m.customProgramCacheKey(),m.side,m.transparent,m.vertexColors,
     !!m.map,!!m.normalMap,!!m.roughnessMap,!!m.metalnessMap,!!m.alphaTest,!!m.bumpMap,!!m.alphaMap,
     !!m.emissiveMap,!!m.flatShading,m.vertexShader,m.fragmentShader].join(':')
@@ -3896,7 +3897,10 @@ function prepareCabin137(){
   const source=renderer.getRenderTarget()
   const target=new T.WebGLRenderTarget(2,2,{type:source.texture.type,samples:source.samples})
   const queue=[...reps.values()]
-  cabinQueue137={stage,target,queue,compiled:0}
+  // Keep the actual assets on their original parents. Warm the remaining
+  // distinct buffers in small draws after linking the material variants.
+  for(const o of queue)meshes.delete(o.geometry)
+  cabinQueue137={stage,target,queue,compiled:0,pending:[...meshes.values()]}
  }
  const job=cabinQueue137,{stage,target,queue}=job
  const previous=renderer.getRenderTarget()
@@ -3915,7 +3919,25 @@ function prepareCabin137(){
    try{renderer.render(stage,castleEye.inside)}finally{stage.remove(m)}
   }
  }finally{renderer.setRenderTarget(previous)}
- if(!queue.length){disposeWarm137();return false}
+ if(!queue.length){
+  const end=performance.now()+1.5
+  try{
+   renderer.setRenderTarget(target)
+   do{
+    const o=job.pending.pop()
+    if(!o)break
+    const m=new T.Mesh(o.geometry,o.material)
+    m.frustumCulled=false
+    stage.add(m)
+    try{renderer.render(stage,castleEye.inside)}finally{stage.remove(m)}
+   }while(performance.now()<end)
+  }finally{renderer.setRenderTarget(previous)}
+  if(!job.pending.length){
+   renderer.compile(bridge.room,castleEye.inside,stage)
+   renderer.compile(avatar.fore,castleEye.inside,stage)
+   disposeWarm137();return false
+  }
+ }
  return true
 }
 let next137=0

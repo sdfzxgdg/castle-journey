@@ -9,7 +9,7 @@ const {sin,cos,abs,hypot,max,min,floor}=Math
 
 // The fungi follow two damp banks, leaving the winding bed itself navigable.
 // Each clump shares one buttress system but several stages of growth.
-export function sporewood(grove,noise){
+export function* sporewood(grove,noise){
  const r=random(623),body=batch(),gills=batch(),roots=batch(),fruit=batch()
  const crown=[0x23605e,0x306469,0x354974,0x255554,0x477262,0x514675,0x26666d]
  const rim=[0x88aa8b,0xc3b88d,0x558b83,0xa3b892,0x719889,0xab8c6f,0x568d7b]
@@ -95,6 +95,7 @@ export function sporewood(grove,noise){
   if(H>20)for(let i=0;i<10;i++)motes.push(X+W*(r()-.42)*1.98,Y-H*.31+H*.64*r(),Z+W*(r()-.5)*2.39)
  }
  for(let i=0;i<412;i++){
+  if(!(i%16))yield
   const x=4196+r()*532,z=1176+(x-4210)*.296+18*sin(.016*x)+(i%2?1:-1)*(41+197*r()**1.2)
   if(abs(z-1180-(x-4210)*.29)<38)continue
   const y=height(x,z)
@@ -103,10 +104,15 @@ export function sporewood(grove,noise){
   if(H<10||crowns.some(q=>hypot(x-q.x,z-q.z)<(q.W+H*.255)*.95+2.1))continue
   tower(x,z,H,r()*tau,(i*19+floor(x*.092))%4)
  }
+ yield
  const canopy=body.attach(grove,cuticle100(noise),'腐海・菌蓋和漏斗狀子實體',true)
+ yield
  separateBeds(canopy,248,2)
+ yield
  const ribs=gills.attach(grove,naturalMaterial(noise,'stone'),'褶片與氣根')
+ yield
  const limbs=roots.attach(grove,naturalMaterial(noise,'stone'),'根盤與支撐根')
+ yield
  const pods=fruit.attach(grove,new T.MeshLambertMaterial({vertexColors:true,emissive:0x102829}),'孢囊與墜絲')
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(motes,3))

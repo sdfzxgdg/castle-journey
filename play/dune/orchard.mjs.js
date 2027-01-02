@@ -9,7 +9,7 @@ import {batch,naturalMaterial,random,tau} from '../sculpt.mjs.js'
 import {height,block} from '../atlas.mjs.js'
 import * as T from '../vendor/three.module.min.js'
 const {sin,cos,hypot,abs,max,min}=Math
-export function orchard(parent,noise){
+export function* orchard(parent,noise){
  const place=new T.Group();parent.add(place);place.position.set(5480,0,1550)
  const R=random(311657),b=batch(),trees=[],homesteads=[],water=batch()
  const H=(x,z)=>height(5480+x,1550+z),lock=(x,z,d,h)=>block(5480+x,1550+z,d,H(x,z)-3,H(x,z)+h)
@@ -24,7 +24,9 @@ export function orchard(parent,noise){
   b.box(u,y+1.09,v,1.53,.29,.89,0xe9c487,a)
  }
  water.beam([x,y+.66,z],[x,y+.81,z],6,0x369f99,32)
+ yield
  const yard=yard52(place,H)
+ yield
  canal(H,b,water)
  // Local clustered houses with flat drying terraces, log ends, shadowed arcades,
  // narrow stair towers and blue-green ridge vents above the grain stores.
@@ -42,7 +44,9 @@ export function orchard(parent,noise){
   }
   b.box(X,Y+1.5,Z+w*.97,2.43,3.43,.41,0x493222)
  }
+ yield
  const mills=millworks52(place,H)
+ yield
  const banks=windbreak(place,H,noise)
  for(let j=0;j<115;j++){
   const X=R()*342-204,Z=R()*143-83
@@ -51,8 +55,16 @@ export function orchard(parent,noise){
   trees.push([j%2?"Oak0":"Oak1",X,h-.27,Z,k*.58,k*1.24,k*.59,j%3?0x96a747:0x6b9038,j]);lock(X,Z,.41,k*.72)
   for(let m=0;m<5;m++)R()
  }
+ yield
  const earth=naturalMaterial(noise,'town')
- b.attach(place,earth,'蓄水井、導水渠與聚落',true);const homes=farmsteads(place,noise,H),grove=plantation(place,trees),farm=lowVillage(place,H,homesteads)
+ b.attach(place,earth,'蓄水井、導水渠與聚落',true)
+ yield
+ const homes=farmsteads(place,noise,H)
+ yield
+ const grove=plantation(place,trees)
+ yield
+ const farm=lowVillage(place,H,homesteads)
+ yield
  water.attach(place,new T.MeshPhongMaterial({vertexColors:true,shininess:33,side:T.DoubleSide}),'水渠反光')
  return (p,t)=>{const d=hypot(p.x-5480,p.z-1550);banks(p,t);yard(p,t,d);mills(t,d);homes(d);grove(d);farm(d,t)}
 }

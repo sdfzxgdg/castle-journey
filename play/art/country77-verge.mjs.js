@@ -6,7 +6,7 @@ import {batch,random,tau} from '../sculpt.mjs.js'
 import {flurry77,drifts77} from './country77-scree.mjs.js'
 import {gardenRows77} from './country77-garden.mjs.js'
 import {height,waterY} from '../atlas.mjs.js'
-import {bankAt,trackAt,rightOfWay,trackWidth} from './country77-routes.mjs.js'
+import {bankAt,trackAt,rightOfWay,trackWidth,reserves} from './country77-routes.mjs.js'
 import {specimen77} from './meadow77-plants.mjs.js'
 import {bladeMat77,fescue77,clumps77} from './country77-fescue.mjs.js'
 import {brush77,shelf77,shrubLeaf77,margin77} from './country77-ridges.mjs.js'
@@ -77,8 +77,17 @@ const hillY=y=>fit((y-262)/104)
 // silhouettes, and returning by the opposite track restores every tuft.
 export function growth77(i,j,band,tended,woodlots,wards){
  const w=block[band],X=(i+.5)*w,Z=(j+.5)*w
- const p=rightOfWay(X,Z),A=[],half=w*.5
+ const A=[],half=w*.5
  if(X<0||Z<0||X>11200||Z>7800)return A
+ // A reserve containing the farthest corner also contains all five
+ // bank samples. Keep the garden path and the old test for mixed edges.
+ for(const town of reserves){
+  const dx=abs(X-town.x)+half
+  if(dx>=town.r)continue
+  const dz=abs(Z-town.z)+half
+  if(dx*dx+dz*dz<town.r*town.r)return gardenRows77(i,j,band,wards)
+ }
+ const p=rightOfWay(X,Z)
  if(bankAt(p,X,Z)===0&&bankAt(p,X-half,Z-half)+bankAt(p,X+half,Z-half)+bankAt(p,X-half,Z+half)+bankAt(p,X+half,Z+half)===0)
   return gardenRows77(i,j,band,wards)
  const seed=Math.imul(i+211,73856093)^Math.imul(j+542,19349663)^Math.imul(band+14,83492791)
@@ -247,7 +256,7 @@ export function verge77(scene,tended,clock77,woodlots,wards){
  const stems=leaf77(1,uniforms),fescue=bladeMat77(uniforms),pebbles=leaf77(0,uniforms)
  const bins=cuts.map(([kind,n],i)=>drawer(scene,kind,n,kind==='oat'?leaf77('oat',uniforms):i===13?shrubLeaf77(stems):i===10?fescue:i<8||i===11?stems:pebbles))
  const cache=new Map(),last=new T.Vector3(-1e5,-1e5,-1e5),uploaded=last.clone()
- let todo=[],q=null,rev=0
+ let todo=[],q=null,rev=0,ordered=null
  function arrange(at,quality){
   const {x,y,z}=at,seed=[],keep=new Set()
   for(let band=0;band<3;band++){
@@ -266,6 +275,7 @@ export function verge77(scene,tended,clock77,woodlots,wards){
    }
   }
   for(const [id] of cache)if(!keep.has(id))cache.delete(id)
+  ordered=null
   todo=seed.sort((a,b)=>b.d-a.d)
   last.copy(at);q=quality
  }
@@ -276,7 +286,7 @@ export function verge77(scene,tended,clock77,woodlots,wards){
   if(submerged||at.y>960||at.y<-.3||at.y-height(at.x,at.z)>148){
    if(q!==null){
     for(const b of bins){b.begin(0);b.submit()}
-    q=null;todo=[];cache.clear();uploaded.set(-1e4,-1e4,-1e4)
+    q=null;todo=[];cache.clear();ordered=null;uploaded.set(-1e4,-1e4,-1e4)
    }
    return
   }
@@ -286,6 +296,7 @@ export function verge77(scene,tended,clock77,woodlots,wards){
    const {i,j,band,key,d}=todo.pop()
    const rows=growth77(i,j,band,tended,woodlots,wards)
    cache.set(key,{key,rows,d})
+   ordered=null
    limit-=band===0?941:band===1?267:134
    if(rows.length)rev++
   }
@@ -293,8 +304,9 @@ export function verge77(scene,tended,clock77,woodlots,wards){
   if(todo.length&&rev<4&&uploaded.distanceToSquared(at)<1.43**2)return
   const factor=quality?1:.711
   for(const b of bins)b.begin(factor)
-  const loaded=Array.from(cache.values()).sort((a,b)=>a.d-b.d||a.key-b.key)
-  for(const {rows} of loaded)for(let i=0;i<rows.length;i++){
+  // Only arrange and new cells change priorities. Recheck distance on every upload.
+  ordered??=Array.from(cache.values()).sort((a,b)=>a.d-b.d||a.key-b.key)
+  for(const {rows} of ordered)for(let i=0;i<rows.length;i++){
    const a=rows[i],r=a[10]*factor
    if((at.x-a[1])**2+(at.y-a[2])**2+(at.z-a[3])**2<(r+1.48)**2)bins[a[0]].add(a)
   }

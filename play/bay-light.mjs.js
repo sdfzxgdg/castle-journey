@@ -65,7 +65,7 @@ export function harborLight(T,scene,renderer,common,dir,sun,fill,dome){
   if(!h&&(!level.value||p.y>92))return
   // High crossings use the existing analytic canopy reflection. Drawing a
   // clipped second forest here compiled a dozen programs on a single frame.
-  if((pool||creek)&&p.y-h>=82)return
+  if((pool||creek)&&p.y-h>=55)return
   const south=p.y<52&&(Math.hypot(p.x-4020,p.z-6318)<200||Math.hypot(p.x-5420,p.z-6438)<238||Math.hypot(p.x-6090,p.z-5260)<236||Math.hypot(p.x-6900,p.z-5656)<313)
   if(!h&&!south&&Math.hypot(p.x-5140,p.z-4678)>143)return
   camera.getWorldDirection(look)

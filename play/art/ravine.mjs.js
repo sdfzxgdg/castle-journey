@@ -80,7 +80,7 @@ export const mirror=`
    vec4 result52=texture2D(boats,clamp(st52,vec2(0.),vec2(1.)));
    vec2 pad52=min(st52,vec2(1.)-st52);
    strength52=smoothstep(.0,.036,min(pad52.x,pad52.y))*result52.a*(1.-smoothstep(108.,226.,L));
-   strength52*=1.-smoothstep(46.,82.,cameraPosition.y-p.y);
+   strength52*=1.-smoothstep(34.,55.,cameraPosition.y-p.y);
    vec3 shade52=sRGBTransferOETF(vec4(max(vec3(0.),result52.rgb),1.)).rgb;
    forest51=mix(forest51,shade52*vec3(.91,.955,.864),strength52);
   }

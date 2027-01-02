@@ -5,7 +5,7 @@ import {air85,tide85} from './art/weather85.mjs.js'
 import {solarView} from './art/sky-dome.mjs.js'
 import {riparian} from './art/riparian.mjs.js?v=137s5'
 import {replant} from './art/regrowth.mjs.js'
-import {groundPlan,ravine,tread,mirror} from './art/ravine.mjs.js?v=137s5'
+import {groundPlan,ravine,tread,mirror} from './art/ravine.mjs.js?v=137s7'
 import {smelter} from './art/foundry.mjs.js'
 import {eastSand52,eastWindSea52} from './east-seabed.mjs.js'
 import {grazeland} from './art/croft.mjs.js'
@@ -25,7 +25,7 @@ import {addWater,flatOcean,meetsWater} from './art/basins.mjs.js'
 import {valleys} from './valleys41.mjs.js'
 import {marsh} from './watershed.mjs.js'
 import {landmarks} from './landmarks.mjs.js?v=137s2'
-import {terraceStages} from './dune/terrace.mjs.js?v=137s5'
+import {terraceStages,millStages} from './dune/terrace.mjs.js?v=137s7'
 import {windFields,valleyGL,rapidsGL} from './dune/plots.mjs.js'
 import {desertShader} from './dune/basin.mjs.js'
 import {keepHarbour} from './inlets.mjs.js'
@@ -38,7 +38,7 @@ import {doorView} from './art/sky-doorview52.mjs.js'
 import {settlements} from './settlements.mjs.js'
 import {roadMap77,countryShade77} from './art/country77-routes.mjs.js'
 import {woodlots77} from './art/country77-ridges.mjs.js'
-import {verge77} from './art/country77-verge.mjs.js'
+import {verge77} from './art/country77-verge.mjs.js?v=137s7'
 import {encounters} from './encounters.mjs.js'
 import {penumbra} from './sculpt.mjs.js'
 import {escarpments} from './escarpments.mjs.js'
@@ -59,11 +59,11 @@ import {coveGround52} from './art/cove52-ground.mjs.js'
 import {dockGround52} from './art/dock52-ground.mjs.js'
 import {oreGround52} from './art/ore52-ground.mjs.js'
 import {cobbles} from './art/terrace-ward.mjs.js'
-import {buildCity} from './city.mjs.js?v=137s2'
+import {buildCity} from './city.mjs.js?v=137s7'
 import {wet,villageState} from './valley.mjs.js'
 import {daylight as sunPath,skyAt,illuminate,bindSky,weatherGL} from './almanac.mjs.js'
 import {daylight,streetLight} from './atelier.mjs.js'
-import {harborLight,skyCommon,baySurface} from './bay-light.mjs.js'
+import {harborLight,skyCommon,baySurface} from './bay-light.mjs.js?v=137s7'
 import {underlight} from './shade.mjs.js'
 import {heartwood} from './heartwood.mjs.js?v=137s5'
 import {keepTrail} from './landings.mjs.js'
@@ -121,7 +121,7 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
  // The original flight precompile runs on the title. Mobile districts
  // do not exist there. Queue only variants observed on a reverse look.
  const queued=new Set(),warm=[]
- const signatures=new Set(['fern','tuft','rock','round','timber','limb','bush','shade','bark','零葉','古杉與拱根','根瘤・苔毯',
+ const signatures=new Set(['螺旋灣・海桐下的草花','外谷・高地紡布風場','紡布風車','水渠反光','林間岩隘・苔蕨','風稜・林冠','Hillside / port','fern','tuft','rock','round','timber','limb','bush','shade','bark','零葉','古杉與拱根','根瘤・苔毯',
   '白砂峽口・侵蝕岩架','林間石窟・垂蕨','岩隘・石縫附生葉與苔團','港灣迴旋坡','U 旗',
   '林間石窟・傾斜的岩棚','林間岩隘・片理','林間岩隘・片理・濕溪露頭','心湖・遠冠','汐見岬・海棚與黃屋石垣'])
  function prime(root){
@@ -172,7 +172,7 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
  sky.frustumCulled=false;sky.renderOrder=-5;scene.add(sky)
  // Matching 8 m height triangles near the player, nested 2/5/10 step indices in distant cells.
  tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
- const soil=penumbra(),ao=underlight(T),city=buildCity(T,scene,touch)
+ const soil=penumbra(),ao=underlight(T),city=buildCity(T,scene,touch,stages137)
  const lanes77=roadMap77(),plan51=groundPlan(),fieldMap52=windFields(),bloomLevel52={value:harvest52()}
  const ground=new T.MeshLambertMaterial({map:tex})
  ground.onBeforeCompile=s=>{
@@ -233,9 +233,11 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
  }
  function buildTile137(X,Z){
   const g=new T.BufferGeometry(),n=N+border.length,P=new Float32Array(n*3),D=touch?new Int16Array(n*3):new Float32Array(n*3),U=touch?new Uint16Array(n*2):new Float32Array(n*2)
+  let lo=Infinity,hi=-Infinity
   for(let i=0;i<n;i++){
    const x=X+(i<N?i%101:border[i-N][0]),z=Z+(i<N?floor(i/101):border[i-N][1]),k=x+z*1401
    P[i*3]=x*8;P[i*3+1]=data[k]*.1-(i<N?0:48);P[i*3+2]=z*8
+   lo=min(lo,P[i*3+1]);hi=max(hi,P[i*3+1])
    const a=(data[k-(x>0)]-data[k+(x<1400)])/160,b=(data[k-1401*(z>0)]-data[k+1401*(z<975)])/160,L=Math.sqrt(a*a+b*b+1)
    const normalScale=touch?32767:1,uvScale=touch?65535:1
    D[3*i]=normalScale*a/L;D[3*i+1]=normalScale/L;D[3*i+2]=normalScale*b/L;U[2*i]=uvScale*x/1400;U[2*i+1]=uvScale*(1-z/975)
@@ -243,8 +245,14 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
   g.setAttribute('position',new T.BufferAttribute(P,3))
   g.setAttribute('normal',new T.BufferAttribute(D,3,touch))
   g.setAttribute('uv',new T.BufferAttribute(U,2,touch))
-  g.atlasIndices=withCapeCut(T,indices,X,Z);g.basin47=meetsWater(X*8,Z*8,W*8,H*8);g.setIndex(g.atlasIndices[g.basin47?0:1]);g.computeBoundingSphere()
-  g.computeBoundingBox();const m=new T.Mesh(g,ground);m.receiveShadow=true;m.castShadow=true;if(g.basin47)m.layers.enable(8);scene.add(m);return m
+  g.atlasIndices=withCapeCut(T,indices,X,Z);g.basin47=meetsWater(X*8,Z*8,W*8,H*8);g.setIndex(g.atlasIndices[g.basin47?0:1])
+  // All border vertices are in this 800 x 600 m footprint. Reuse the
+  // height bounds from the fill instead of scanning every vertex twice.
+  if(touch)g.boundingSphere=new T.Sphere(new T.Vector3(X*8+400,(lo+hi)*.5,Z*8+300),hypot(500,(hi-lo)*.5))
+  else g.computeBoundingSphere()
+  if(touch)g.boundingBox=new T.Box3(new T.Vector3(X*8,lo,Z*8),new T.Vector3(X*8+800,hi,Z*8+600))
+  else g.computeBoundingBox()
+  const m=new T.Mesh(g,ground);m.receiveShadow=true;m.castShadow=true;if(g.basin47)m.layers.enable(8);scene.add(m);return m
  }
  // Keep the collision field intact. Create render buffers only inside the
  // visibility radius plus one tile; release them one more tile beyond it.
@@ -411,8 +419,15 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
  // uses the opaque depth behind it, including fins, animals and reefs.
  scene.userData.surface52=ocean
  const inland=addWater(T,scene,waterMat)
- const desert137=stages137(terraceStages),island137=stages137(aerieStages)
- let windArt
+ function allocate137(distance,reach){
+  if(!touch)return true
+  if(distance>reach+540||spent137&&distance>reach+60)return false
+  spent137=true
+  return true
+ }
+ const desert137=stages137(()=>terraceStages(scene,nTex,allocate137)),island137=stages137(aerieStages)
+ const mills137=stages137(millStages)
+ let windArt,millArt
  const grove=groves(scene,nTex,soil,stamp)
  const animation=places(T,scene,height,block,nTex,grove.grow)
  let skyRegion,aperture
@@ -451,7 +466,9 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
     if(touch&&distance>reach)return
     // A flight resumed above the canopy can stream decorative layers.
     // Keep ground arrivals synchronous for close-up details.
+    const start=group.children.length
     draw=run(!touch||(distance<1210&&p.y<226))
+    if(touch&&!draw)for(let i=start;i<group.children.length;i++)prime(group.children[i])
     if(!draw)return
     soil.tex.needsUpdate=true
     prime(group)
@@ -475,7 +492,7 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
   if(!showCape){
    const d=range137(p,8254,4180)
    if(touch&&d>=2840)return
-   showCape=coast137(!touch||d<1910)
+   showCape=coast137(!touch||d<1070)
    if(showCape)prime(scene)
   }
   showCape?.(p,t,quality)
@@ -526,9 +543,14 @@ export function buildWorld(scene,tex,renderer=null,survey77=null,touch=false,fil
    breeze(t,still85?0:sunPath.wind);tideClock(t);graze(dt,t,p,s);farms52(p,t,quality);hedges52(t,p,s);firelight(p,t)
    common.tideLevel.value=marsh.y
    spent137=false
+   if(!millArt){
+    const d=range137(p,5480,1550)
+    if(!touch||d<2700){millArt=mills137(!touch||d<850);if(millArt)prime(scene)}
+   }
+   millArt?.(t,p)
    if(!windArt){
-    const edge=min(range137(p,3960,1176)-3150,range137(p,5480,1550)-2300)
-    if(!touch||edge<420){
+    const edge=min(range137(p,3960,1176)-3150,range137(p,4480,1260)-2200,range137(p,5511,1527)-1370)
+    if(!touch||edge<260){
      windArt=desert137(!touch||edge< -840)
      if(windArt)prime(scene)
     }
